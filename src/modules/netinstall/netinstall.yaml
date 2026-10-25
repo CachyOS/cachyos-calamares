@@ -357,7 +357,6 @@
     - cosmic-workspaces
     - cosmic-viewer
     - notification-daemon
-    - cosmic-greeter
     - xdg-desktop-portal-cosmic
     - xdg-desktop-portal-gtk
     - gnome-keyring

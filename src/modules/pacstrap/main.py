@@ -146,8 +146,8 @@ def run():
             base_packages += ["snapper", "btrfs-assistant"]
         elif bootloader == "grub":
             base_packages += ["snapper", "btrfs-assistant", "grub-btrfs-support"]
-        elif bootloader == "refind" or bootloader == "refind-ai":
-            base_packages += ["snapper", "btrfs-assistant", "refind-btrfs" ]
+        elif bootloader == "refind":
+            base_packages += ["snapper", "btrfs-assistant"]
 
     elif is_root_on_bcachefs:
         libcalamares.utils.debug("Root on BCACHEFS")

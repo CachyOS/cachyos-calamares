@@ -17,6 +17,8 @@
 #include "utils/Gui.h"
 #include "utils/Retranslator.h"
 
+#include <QSignalBlocker>
+
 constexpr int ZFS_MIN_LENGTH = 8;
 
 /** @brief Does this system support whole-disk encryption?
@@ -39,7 +41,6 @@ systemSupportsEncryptionAcceptably()
 EncryptWidget::EncryptWidget( QWidget* parent )
     : QWidget( parent )
     , m_ui( new Ui::EncryptWidget )
-    , m_state( Encryption::Disabled )
 {
     m_ui->setupUi( this );
 
@@ -71,6 +72,11 @@ EncryptWidget::EncryptWidget( QWidget* parent )
     CALAMARES_RETRANSLATE_SLOT( &EncryptWidget::retranslate );
 }
 
+EncryptWidget::~EncryptWidget()
+{
+    delete m_ui;
+}
+
 bool
 EncryptWidget::isEncryptionCheckboxChecked()
 {
@@ -86,39 +92,48 @@ EncryptWidget::setEncryptionCheckbox( bool preCheckEncrypt )
 void
 EncryptWidget::reset( bool checkVisible )
 {
+    {
+        QSignalBlocker blocker( m_ui->m_encryptCheckBox );
+        m_ui->m_encryptCheckBox->setChecked( false );
+    }
+
     m_ui->m_passphraseLineEdit->clear();
     m_ui->m_confirmLineEdit->clear();
-
-    m_ui->m_encryptCheckBox->setChecked( false );
+    m_ui->m_iconLabel->clear();
 
     m_ui->m_encryptCheckBox->setVisible( checkVisible );
     m_ui->m_passphraseLineEdit->setVisible( !checkVisible );
     m_ui->m_confirmLineEdit->setVisible( !checkVisible );
+    m_ui->m_iconLabel->setVisible( !checkVisible );
+
+    updateState( false );
+}
+
+bool
+EncryptWidget::isPassphraseValid( const QString& passphrase, const QString& confirm ) const
+{
+    if ( passphrase.isEmpty() )
+    {
+        return false;
+    }
+    if ( m_filesystem == FileSystem::Zfs && passphrase.length() < ZFS_MIN_LENGTH )
+    {
+        return false;
+    }
+    return passphrase == confirm;
 }
 
 EncryptWidget::Encryption
 EncryptWidget::state() const
 {
-    Encryption newState = Encryption::Unconfirmed;
-
-    if ( m_ui->m_encryptCheckBox->isChecked() || !m_ui->m_encryptCheckBox->isVisible() )
+    if ( m_ui->m_encryptCheckBox->isChecked() || m_ui->m_encryptCheckBox->isHidden() )
     {
-        if ( !m_ui->m_passphraseLineEdit->text().isEmpty()
-             && m_ui->m_passphraseLineEdit->text() == m_ui->m_confirmLineEdit->text() )
-        {
-            newState = Encryption::Confirmed;
-        }
-        else
-        {
-            newState = Encryption::Unconfirmed;
-        }
-    }
-    else
-    {
-        newState = Encryption::Disabled;
+        return isPassphraseValid( m_ui->m_passphraseLineEdit->text(), m_ui->m_confirmLineEdit->text() )
+            ? Encryption::Confirmed
+            : Encryption::Unconfirmed;
     }
 
-    return newState;
+    return Encryption::Disabled;
 }
 
 void
@@ -130,7 +145,7 @@ EncryptWidget::setText( const QString& text )
 QString
 EncryptWidget::passphrase() const
 {
-    if ( m_state == Encryption::Confirmed )
+    if ( state() == Encryption::Confirmed )
     {
         return m_ui->m_passphraseLineEdit->text();
     }
@@ -141,7 +156,10 @@ void
 EncryptWidget::retranslate()
 {
     m_ui->retranslateUi( this );
-    onPassphraseEdited();  // For the tooltip
+    if ( !m_ui->m_passphraseLineEdit->isHidden() )
+    {
+        updateState( false );  // Refresh tooltip without emitting stateChanged
+    }
 }
 
 ///@brief Give @p label the @p pixmap from the standard-pixmaps
@@ -155,7 +173,7 @@ applyPixmap( QLabel* label, Calamares::ImageType pixmap )
 void
 EncryptWidget::updateState( const bool notify )
 {
-    if ( m_ui->m_passphraseLineEdit->isVisible() )
+    if ( !m_ui->m_passphraseLineEdit->isHidden() )
     {
         QString p1 = m_ui->m_passphraseLineEdit->text();
         QString p2 = m_ui->m_confirmLineEdit->text();
@@ -221,7 +239,7 @@ void
 EncryptWidget::setFilesystem( const FileSystem::Type fs )
 {
     m_filesystem = fs;
-    if ( m_state != Encryption::Disabled )
+    if ( m_state != Encryption::Disabled || state() != Encryption::Disabled )
     {
         updateState( false );
     }

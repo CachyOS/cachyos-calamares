@@ -25,7 +25,7 @@ HOOKS+=(sd-btrfs-overlayfs)
 EOF
     fi
 
-    limine-update
+    limine-update || exit 1
 
     # The kernels were set up by the stock mkinitcpio hook before
     # limine-mkinitcpio-hook was installed, which leaves copies in /boot that

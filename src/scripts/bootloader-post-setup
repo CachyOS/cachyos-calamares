@@ -33,7 +33,7 @@ EOF
     # the stale copies, as limine-mkinitcpio-hook does on the next kernel update.
     machine_id="$(cat /etc/machine-id 2>/dev/null)"
     for pkgbase_file in /usr/lib/modules/*/pkgbase; do
-        [ -n "$machine_id" ] && [ -e "$pkgbase_file" ] || continue
+        [[ -n "$machine_id" && -e "$pkgbase_file" ]] || continue
         kernel="$(cat "$pkgbase_file")"
         if [ -e "/boot/${machine_id}/${kernel}/vmlinuz" ]; then
             rm -f "/boot/vmlinuz-${kernel}" \

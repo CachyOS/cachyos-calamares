@@ -142,12 +142,7 @@ def run():
             base_packages += ["linux-cachyos-zfs", "linux-cachyos-lts-zfs"]
     elif is_root_on_btrfs:
         libcalamares.utils.debug("Root on BTRFS")
-        if bootloader == "limine":
-            base_packages += ["snapper", "btrfs-assistant", "limine-snapper-sync" ]
-        elif bootloader == "grub":
-            base_packages += ["snapper", "btrfs-assistant", "grub-btrfs-support"]
-        elif bootloader == "refind" or bootloader == "refind-ai":
-            base_packages += ["snapper", "btrfs-assistant", "refind-btrfs" ]
+        base_packages += ["snapper", "btrfs-assistant"]
 
     elif is_root_on_bcachefs:
         libcalamares.utils.debug("Root on BCACHEFS")

@@ -539,12 +539,12 @@
   critical: true
   packages:
     - audiocd-kio
-    - baka-mplayer
     - breeze
     - breeze-gtk
     - featherpad
     - gvfs
     - gvfs-mtp
+    - haruna
     - kio-fuse
     - libstatgrab
     - libsysstat

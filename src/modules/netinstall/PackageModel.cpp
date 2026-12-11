@@ -13,6 +13,7 @@
 
 #include "compat/Variant.h"
 #include "utils/Logger.h"
+#include "utils/Retranslator.h"
 #include "utils/System.h"
 #include "utils/Variant.h"
 #include "utils/Yaml.h"
@@ -116,6 +117,16 @@ PackageModel::setUpdateNextCall( std::function<void(bool)> fn )
 PackageModel::PackageModel( QObject* parent )
     : QAbstractItemModel( parent )
 {
+    Calamares::Retranslator::attach(
+        this,
+        [ this ]()
+        {
+            if ( m_rootItem && m_rootItem->childCount() > 0 )
+            {
+                emit layoutChanged();
+            }
+            emit headerDataChanged( Qt::Horizontal, NameColumn, DescriptionColumn );
+        } );
 }
 
 PackageModel::~PackageModel()

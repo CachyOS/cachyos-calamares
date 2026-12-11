@@ -33,6 +33,7 @@
      - linux-cachyos-deckify-headers
 - name: "CachyOS Packages"
   description: "needed CachyOS packages"
+  description[pl]: "Wymagane pakiety CachyOS"
   hidden: false
   selected: true
   critical: true
@@ -45,6 +46,7 @@
      - cachyos-wallpapers
 - name: "CachyOS shell configuration"
   description: "Shell packages for CachyOS"
+  description[pl]: "Pakiety shell"
   hidden: false
   selected: true
   packages:
@@ -52,12 +54,14 @@
      - cachyos-zsh-config
 - name: "Base-devel + Common packages"
   description: "Recommended. Don't change unless you know what you're doing (generic)."
+  description[pl]: "Rekomendowane. Nie odznaczaj, chyba że wiesz co robisz (ogólne)."
   hidden: false
   selected: true
   critical: true
   subgroups:
       - name: "Network"
         description: "Network apps drivers and tools"
+        description[pl]: "Aplikacje sieciowe, sterowniki i narzędzia"
         selected: true
         packages:
           - dnsmasq
@@ -74,6 +78,7 @@
           - xl2tpd
       - name: "firewall"
         description: "Firewall support"
+        description[pl]: "Obsługa zapory sieciowej"
         selected: true
         platform: "desktop"
         packages:
@@ -81,6 +86,7 @@
           - ufw-extras
       - name: "bluetooth"
         description: "Bluetooth support"
+        description[pl]: "Obsługa bluetooth"
         selected: true
         packages:
           - bluez
@@ -90,6 +96,7 @@
           - bluez-obex
       - name: "packages management"
         description: "Packages tools"
+        description[pl]: "Narzędzia do pakietów"
         selected: true
         packages:
           - pacman-contrib
@@ -99,6 +106,7 @@
           - shelly
       - name: "desktop integration"
         description: "Useful helper tools and libs for desktop usage"
+        description[pl]: "Przydatne narzędzia pomocnicze i biblioteki do użytku na komputerach stacjonarnych"
         selected: true
         packages:
           - accountsservice
@@ -118,6 +126,7 @@
           - xdg-utils
       - name: "filesystem"
         description: "Filesystem tools and apps"
+        description[pl]: "Narzędzia i aplikacje do obsługi systemów plików"
         selected: true
         packages:
           - efitools
@@ -128,6 +137,7 @@
           - unzip
       - name: "fonts"
         description: "CachyOS font selection"
+        description[pl]: "Czcionki"
         selected: true
         packages:
           - awesome-terminal-fonts
@@ -142,6 +152,7 @@
           - noto-fonts-cjk
       - name: "audio"
         description: "Audio handling tools apps and libs"
+        description[pl]: "Aplikacje i biblioteki do obsługi dźwięku"
         selected: true
         packages:
           - alsa-firmware
@@ -154,6 +165,7 @@
           - realtime-privileges
       - name: "hardware"
         description: "Hardware support libs and firmware"
+        description[pl]: "Biblioteki obsługi sprzętu i oprogramowanie układowe"
         selected: true
         packages:
           - dmidecode
@@ -168,6 +180,7 @@
           - sof-firmware
       - name: "power"
         description: "Powermanagement support"
+        description[pl]: "Obsługa zarządzania energią"
         selected: true
         packages:
           - cpupower
@@ -175,6 +188,7 @@
           - upower
       - name: "Some applications selection"
         description: "General tools and applications"
+        description[pl]: "Ogólne narzędzia i aplikacje"
         selected: true
         packages:
           - alacritty
@@ -203,6 +217,7 @@
   description[fr]: "Utilisez Plasma pour surfer sur le web, rester en contact avec ses collègues, ses amis et sa famille, manager ses fichiers, profiter de sa musique et de ses vidéos et être créatif et productif au travail. Faites tout cela dans un bel environnement s'adaptant à vos besoins et vous offrant une meilleure sécurité, la protection de votre vie privé et une tranquillité d'esprit."
   description[it]: "Usa Plasma per navigare sul web; tieniti in contatto con colleghi, amici e famiglia; gestisci i tuoi file, goditi musica e video; e diventa creativo e produttivo al lavoro. Fai tutto questo in un bellissimo ambiente che si adatta alle tue esigenze, e con la sicurezza, la protezione della privacy e la tranquillità che il miglior software libero open source ha da offrire."
   description[es]: "Use Plasma para navegar por la web; manténgase en contacto con sus colegas, amigos y familiares; administre sus archivos, disfrute de música y vídeos; y sea creativo y productivo durante el trabajo. Haga todo esto en un agradable entorno que se adapta a sus necesidades con seguridad, protección de su privacidad y con la tranquilidad que le proporciona el mejor software libre de código abierto."
+  description[pl]: "KDE Plasma - domyślnie proste, a w razie potrzeby potężne środowisko graficzne."
   description[pt_BR]: "Use o Plasma para navegar na internet; mantenha-se em contato com colegas, amigos e familiares; gerencie seus arquivos, curta músicas e vídeos; e seja criativo e produtivo no trabalho. Faça tudo isso em um ambiente bonito que se adapta às suas necessidades, com a segurança, a proteção de privacidade e a tranquilidade que o melhor Software Livre e de Código Aberto pode oferecer."
   description[ru]: "Используйте Plasma для серфинга в Интернете; поддерживайте связь с коллегами, друзьями и семьей; управляйте своими файлами, наслаждайтесь музыкой и видео; и проявляйте творческий подход и продуктивность на работе. Делайте все это в прекрасной среде, которая адаптируется к вашим потребностям, и с безопасностью, защитой конфиденциальности и спокойствием, которые может предложить лучшее бесплатное программное обеспечение с открытым исходным кодом."
   description[zh_CN]: "您可以使用 Plasma 桌面环境轻松浏览网页，与同事、朋友和家人保持联系，管理文件，欣赏音乐和视频，并在工作中发挥创意和提高效率。 Plasma 是自由开源软件界的明星产品，它的界面美观、安全可靠、尊重隐私且可按需定制，让您可以安心愉悦地每日使用。"
@@ -256,6 +271,7 @@
     - xsettingsd
 - name: "CachyOS Handhelds"
   description: "Basic packages for handhelds"
+  description[pl]: "Podstawowe pakiety dla urządzeń przenośnych"
   platform: "handheld"
   hidden: false
   selected: true
@@ -270,6 +286,7 @@
   description[fr]: "Réalisez vos tâches avec facilité, confort et contrôle. Une façon simple et élégante d'utiliser votre ordinateur, GNOME est conçu pour vous aider à avoir la meilleure expérience informatique possible."
   description[it]: "Fai le cose con facilità, comodità e controllo. Un modo semplice ed elegante di usare il tuo computer, GNOME è progettato per aiutarti ad avere la migliore esperienza informatica possibile."
   description[es]: "Haga las cosas con facilidad, comodidad y control. Una forma fácil y elegante de usar su ordenador, GNOME está diseñado para ayudarle a tener la mejor experiencia informática posible."
+  description[pl]: "GNOME - środowisko graficzne stworzone, by dać Ci kontrolę i pomóc załatwiać sprawy."
   description[pt_BR]: "Realize suas tarefas com facilidade, conforto e controle. O GNOME oferece uma maneira simples e elegante de usar seu computador e foi projetado para proporcionar a melhor experiência possível."
   description[ru]: "Делайте все с легкостью, комфортом и контролем. Простой и элегантный способ использования компьютера, GNOME создан для того, чтобы помочь вам получить наилучшие впечатления от работы на компьютере."
   description[zh_CN]: "以轻松、舒适和控制的方式完成事情。作为使用计算机的一种简单而优雅的方式，GNOME被设计用来帮助您获得最佳的计算体验。"
@@ -295,6 +312,7 @@
   subgroups:
       - name: "GNOME Apps"
         description: "Additional software from the GNOME project"
+        description[pl]: "Dodatkowe oprogramowanie z projektu GNOME"
         critical: false
         packages:
           - papers
@@ -327,6 +345,7 @@
   description[zh_CN]: "总体而言，COSMIC 是一个全面的操作系统 GUI（图形用户界面）环境，具有高级功能和响应式设计。其模块化架构专为轻松创建独特的品牌用户体验而设计。"
   description[ja]: "全体として、COSMIC は高度な機能と応答性の高いデザインを備えた包括的なオペレーティング システム GUI (グラフィカル ユーザー インターフェイス) 環境です。そのモジュラー アーキテクチャは、独自のブランド化されたユーザー エクスペリエンスの作成を容易にするように特別に設計されています。"
   description[sv]: "Som helhet är COSMIC en omfattande operativsystem-GUI (grafiskt användargränssnitt) miljö som har avancerad funktionalitet och en responsiv design. Dess modulära arkitektur är specifikt utformad för att underlätta skapandet av unika, varumärkesanpassade användarupplevelser."
+  description[pl]: "COSMIC - środowisko graficzne o zaawansowanych funkcjach i responsywnym projekcie."
   description[pt_BR]: "Como um todo, o COSMIC é um ambiente de sistema operacional GUI (interface gráfica do usuário) abrangente que apresenta funcionalidades avançadas e um design responsivo. Sua arquitetura modular é especificamente projetada para facilitar a criação de experiências de usuário únicas e personalizadas."
   platform: "desktop"
   hidden: false
@@ -369,6 +388,7 @@
   description[fr]: "Un compositeur Wayland en mosaïque défilable."
   description[it]: "Un compositore Wayland con tiling scorrevole."
   description[es]: "Un compositor Wayland con mosaico desplazable."
+  description[pl]: "Niri - Kompozytor Wayland z przewijanym układem kafelkowym."
   description[pt_BR]: "Um compositor Wayland com mosaico por rolagem."
   description[ru]: "Композитор Wayland с прокручиваемым тайлингом."
   description[zh_CN]: "一款可滚动平铺的 Wayland 合成器。"
@@ -387,6 +407,7 @@
   description[fr]: "Cinnamon est un bureau Linux qui offre des fonctionnalités innovantes et une expérience utilisateur traditionnelle."
   description[it]: "Cinnamon è un desktop Linux che offre funzionalità innovative avanzate e un'esperienza d'uso tradizionale."
   description[es]: "Cinnamon es un escritorio Linux que ofrece funciones innovadoras avanzadas y una experiencia de usuario tradicional."
+  description[pl]: "Cinnamon - zaawansowane, innowacyjne funkcje i tradycyjny sposób obsługi."
   description[pt_BR]: "Cinnamon é um ambiente de trabalho para Linux que oferece recursos avançados e inovadores, mantendo uma experiência de uso tradicional."
   description[ru]: "Cinnamon - это рабочий стол Linux, который предоставляет передовые инновационные функции и традиционный пользовательский опыт."
   description[zh_CN]: "Cinnamon是Linux桌面，提供先进的创新功能和传统的用户体验。"
@@ -415,6 +436,7 @@
   description[zh_CN]: "Budgie桌面是一个功能丰富的现代桌面。Budgie的设计强调简单、简约和优雅。"
   description[ja]: "Budgie Desktopは、機能豊富でモダンなデスクトップです。Budgieのデザインは、シンプルさ、ミニマリズム、そしてエレガンスを強調しています"
   description[sv]: "Budgie Skrivbordet är ett funktionsrikt, modernert Skrivbord. Budgies design betonar enkelhet, minimalism och elegans."
+  description[pl]: "Budgie - niezależne, znajome i nowoczesne środowisko graficzne."
   description[pt_BR]: "Budgie Desktop é um ambiente moderno rico em funcionalidade. O design do Budgie enfatiza a simplicidade, o minimalismo e a elegância."
   platform: "desktop"
   hidden: false
@@ -457,6 +479,7 @@
   description[zh_CN]: "MATE 桌面环境是 GNOME 2 的延续。通过传统的隐喻设计，MATE 为 Linux 或其他类 Unix 操作系统提供直观且吸引人的桌面环境。"
   description[ja]: "MATE デスクトップ環境は GNOME 2 開発の延長線上にあります。Linux や他の Unix ライクな OS 向けの伝統的な手法を用いた、直感的で魅力的なデスクトップ環境を提供します。"
   description[sv]: "MATE Skrivbordsmiljö är en fortsättningen på GNOME 2. Den ger en intuitiv och attraktiv skrivbordsmiljö med traditionella metaforer för Linux och andra Unix-liknande operativsystem. MATE är under aktiv utveckling för att lägga till stöd för ny teknik samtidigt som en traditionell skrivbordsupplevelse bevaras.."
+  description[pl]: "MATE - środowisko graficzne będące kontynuacją GNOME 2."
   description[pt_BR]: "O MATE Desktop Environment é a continuação do GNOME 2. Ele fornece um ambiente de trabalho intuitivo e atraente usando convenções tradicionais de Linux e outros sistemas operacionais do tipo Unix"
   platform: "desktop"
   hidden: false
@@ -482,6 +505,7 @@
   description[fr]: "Xfce est un environnement de bureau léger pour les systèmes d'exploitation de type UNIX. Il vise à être rapide, peu gourmand en ressources système, tout en étant visuellement attrayant et convivial."
   description[it]: "Xfce è un ambiente desktop leggero pensato per i sistemi operativi di tipo UNIX. Si prefigge di essere veloce e leggero, pur mantenendo usabilità e aspetto gradevole."
   description[es]: "Xfce es un entorno de escritorio ligero para sistemas operativos tipo UNIX. Su objetivo es ser rápido y consumir pocos recursos del sistema, sin dejar de ser visualmente atractivo y fácil de usar."
+  description[pl]: "Xfce4 - lekkie środowisko graficzne dla systemów uniksopodobnych."
   description[pt_BR]: "Xfce é um ambiente de trabalho leve para sistemas operacionais do tipo UNIX. Seu objetivo é ser rápido e consumir poucos recursos do sistema, mantendo uma aparência agradável e fácil de usar."
   description[ru]: "Xfce - это облегченная среда рабочего стола для UNIX-подобных операционных систем. Он нацелен на то, чтобы быть быстрым и экономить системные ресурсы, оставаясь при этом визуально привлекательным и удобным для пользователя."
   description[zh_CN]: "Xfce 是类 UNIX 操作系统上的轻量级桌面环境。虽然它致力于快速与低资源消耗，但仍然具有视觉吸引力且易于使用。"
@@ -529,6 +553,7 @@
   description[fr]: "LXQt est un environnement de bureau Qt léger. Il ne vous gênera pas. Il ne bloquera pas et ne ralentira pas votre système. Il se concentre sur un bureau classique avec un look et une sensation modernes."
   description[it]: "LXQt è un ambiente desktop Qt leggero. Non vi darà fastidio. Non si blocca o rallenta il vostro sistema. È focalizzato sull'essere un desktop classico con un look and feel moderno."
   description[es]: "LXQt es un entorno de escritorio Qt ligero. No te estorbará. No se colgará ni ralentizará su sistema. Se centra en ser un escritorio clásico con un aspecto moderno."
+  description[pl]: "LXQt - lekkie środowisko graficzne oparte na Qt."
   description[pt_BR]: "LXQt é um ambiente de trabalho leve baseado em Qt. Ele não atrapalha seu fluxo de trabalho e não trava nem deixa o sistema lento. É focado em oferecer uma experiência de desktop clássica com aparência e comportamento modernos."
   description[ru]: "LXQt - это легкая среда рабочего стола Qt. Она не будет мешать вам. Она не будет зависать или замедлять работу вашей системы. Она ориентирована на то, чтобы быть классическим рабочим столом с современным внешним видом и ощущениями."
   description[zh_CN]: "LXQt是一个轻量级的Qt桌面环境。它不会妨碍您的工作。它不会挂起或减慢您的系统。它专注于成为一个具有现代感的经典桌面。"
@@ -571,6 +596,7 @@
   description[zh_CN]: "LXDE是轻量级X11桌面环境的缩写，是一个轻量级和快速的桌面环境，具有用户友好、纤细的设计和低资源使用率。LXDE具有用户友好、纤细的设计和低资源占用率，是一个功能丰富的桌面环境，使用较少的内存和CPU。与其他紧密集成的桌面不同，LXDE旨在实现模块化，因此每个组件都可以独立使用，几乎没有依赖性。"
   description[ja]: "LXDEは、Lightweight X11 Desktop Environmentの略で、ユーザーフレンドリーでスリムなデザインと低リソース使用量を特徴とする軽量で高速なデスクトップ環境である。ユーザーフレンドリーでスリムなデザインと低リソース使用量を誇るLXDEは、機能豊富なデスクトップ環境でありながら、RAMやCPUの使用量が少なくて済みます。他の緊密に統合されたデスクトップとは異なり、LXDEはモジュール化を目指しているため、各コンポーネントはほとんど依存せず独立して使用することができます。"
   description[sv]: "LXDE, som står för lättviktig X11 skrivbordsmiljö, är en skrivbordsmiljö som är lättviktig och snabb. Den är designad att vara användarvänlig och smal, samtidigt som resursanvändningen hålls låg. LXDE använder mindre RAM och mindre CPU samtidigt som det är en funktionsrik skrivbordsmiljö. Till skillnad från andra tätt integrerade stationära datorer strävar LXDE efter att vara modulärt, så varje komponent kan användas oberoende med få beroenden."
+  description[pl]: "LXDE - lekkie, klasyczne środowisko graficzne."
   description[pt_BR]: "LXDE, que significa Lightweight X11 Desktop Environment (Ambiente de Trabalho Leve para X11), é um ambiente de trabalho que é leve e rápido. Ele foi projetado para ser fácil de usar e rápido, enquanto mantém o uso de recursos baixo. O LXDE usa menos memória RAM e menos CPU, ao mesmo tempo em que é um ambiente de trabalho rico em funcionalidade. Ao contrário de outros ambientes de trabalho firmemente integrados, o LXDE se esforça para ser modular, de modo que cada componente pode ser usado independentemente com poucas dependências."
   platform: "desktop"
   hidden: false
@@ -608,6 +634,7 @@
   description[fr]: "Hyprland est un compositeur Wayland à tuiles dynamiques hautement personnalisable qui ne sacrifie pas son apparence."
   description[it]: "Hyprland è un compositor Wayland a piastrelle dinamiche altamente personalizzabile che non rinuncia al suo aspetto."
   description[es]: "Hyprland es un compositor Wayland de mosaico dinámico altamente personalizable que no sacrifica su aspecto."
+  description[pl]: "Hyprland - wysoce konfigurowalny, dynamiczny kafelkowy kompozytor Wayland."
   description[pt_BR]: "Hyprland é um compositor Wayland de mosaico dinâmico altamente personalizável, que não abre mão da estética."
   description[ru]: "Hyprland - это очень настраиваемый динамический композитор Wayland, который не жертвует своим внешним видом."
   description[zh_CN]: "Hyprland是一个高度可定制的动态平铺Wayland合成器，并不牺牲其外观。"
@@ -631,6 +658,7 @@
   description[it]: "MangoWM è un compositor Wayland che utilizza la shell Noctalia, con dotfile forniti da CachyOS."
   description[es]: "MangoWM es un compositor Wayland que usa la shell Noctalia, con dotfiles proporcionados por CachyOS."
   description[nl]: "MangoWM is een Wayland-compositor die de Noctalia-shell gebruikt, met door CachyOS geleverde dotfiles."
+  description[pl]: "MangoWM - kompozytor Wayland z powłoką Noctalia i niestandardowym wyglądem CachyOS."
   description[pt_BR]: "MangoWM é um compositor Wayland que usa o shell Noctalia, com dotfiles fornecidos pelo CachyOS."
   description[ru]: "MangoWM - это композитор Wayland, использующий оболочку Noctalia, с dotfiles, предоставленными CachyOS."
   description[zh_CN]: "MangoWM 是一个使用 Noctalia shell 的 Wayland 合成器，并提供由 CachyOS 维护的 dotfiles。"
@@ -647,6 +675,7 @@
 - name: "Sway"
   description: "Sway is a tiling Wayland compositor and a drop-in replacement for the i3 window manager for X11. It works with your existing i3 configuration and supports most of i3's features, plus a few extras."
   description[de]: "Sway ist ein kachelnder Wayland-Compositor und ein Drop-in-Ersatz für den i3-Fenstermanager für X11. Er arbeitet mit Ihrer bestehenden i3-Konfiguration und unterstützt die meisten Funktionen von i3, plus ein paar Extras."
+  description[pl]: "Sway - kafelkowy kompozytor Wayland i bezpośredni zamiennik i3 Window Manager dla X11."
   description[pt_BR]: "Sway é um compositor Wayland em mosaico e um substituto direto para o gerenciador de janelas i3 no X11. Ele funciona com sua configuração existente do i3 e oferece suporte à maioria dos recursos do i3, além de alguns adicionais."
   description[ru]: "Sway - это тайлинговый Wayland композитор и встроенная замена оконному менеджеру i3 для X11. Он работает с вашей существующей конфигурацией i3 и поддерживает большинство функций i3, а также несколько дополнительных функций."
   platform: "desktop"
@@ -669,6 +698,7 @@
 - name: "Wayfire"
   description: "Wayfire is a wayland compositor based on wlroots. It aims to create a customizable, extendable and lightweight environment without sacrificing its appearance."
   description[de]: "Wayfire ist ein Wayland-Compositor, der auf wlroots basiert. Er zielt darauf ab, eine anpassbare, erweiterbare und leichtgewichtige Umgebung zu schaffen, ohne dabei sein Aussehen zu beeinträchtigen."
+  description[pl]: "Wayfire - kompozytor Wayland oparty na wlroots. Ma być konfigurowalnym i lekkim środowiskiem."
   description[pt_BR]: "Wayfire é um compositor Wayland baseado no wlroots. Seu objetivo é criar um ambiente personalizável, extensível e leve, sem comprometer a estética."
   description[ru]: "Wayfire - это композитор wayland, основанный на wlroots. Он направлен на создание настраиваемой, расширяемой и легкой среды без ущерба для ее внешнего вида."
   platform: "desktop"
@@ -691,6 +721,7 @@
   description[fr]: "i3 est un gestionnaire de fenêtres à tuiles conçu pour X11, inspiré de wmii et écrit en C. Il supporte les dispositions de tuiles, d'empilement et de tabulation, qu'il gère dynamiquement. La configuration est réalisée via un fichier texte simple et l'extension de i3 est possible en utilisant son socket du domaine Unix et son interface IPC basée sur JSON à partir de nombreux langages de programmation."
   description[it]: "i3 è un gestore di finestre in tiling progettato per X11, ispirato da wmii e scritto in C. Supporta layout in tiling, stacking e tabbing, che gestisce dinamicamente. La configurazione si ottiene tramite file di testo semplice e l'estensione di i3 è possibile utilizzando il suo socket di dominio Unix e l'interfaccia IPC basata su JSON da molti linguaggi di programmazione."
   description[es]: "i3 es un gestor de ventanas en mosaico diseñado para X11, inspirado en wmii y escrito en C. Soporta diseños de mosaico, apilamiento y tabulación, que maneja dinámicamente. La configuración se logra a través de un archivo de texto plano y es posible extender i3 utilizando su socket de dominio Unix y la interfaz IPC basada en JSON desde muchos lenguajes de programación."
+  description[pl]: "i3 - kafelkowy menedżer okien, przeznaczony dla programistów i zaawansowanych użytkowników."
   description[pt_BR]: "i3 é um gerenciador de janelas em mosaico projetado para o X11, inspirado no wmii e escrito em C. Ele oferece suporte a layouts em mosaico, empilhados e em abas, gerenciados dinamicamente. A configuração é feita por meio de um arquivo de texto simples, e é possível estender o i3 utilizando seu socket de domínio Unix e sua interface IPC baseada em JSON a partir de diversas linguagens de programação."
   description[ru]: "i3 - это тайлинговый оконный менеджер, разработанный для X11, вдохновленный wmii и написанный на C. Он поддерживает компоновку листов, укладку и табуляцию макетов, которые он обрабатывает динамически. Конфигурация достигается с помощью обычного текстового файла, а расширение i3 возможно с помощью его сокета домена Unix и интерфейса IPC на основе JSON со многих языков программирования."
   description[zh_CN]: "i3是一个为X11设计的平铺式窗口管理器，受wmii的启发，用C语言编写。它支持平铺、堆叠和标签布局，并动态处理。配置是通过纯文本文件实现的，扩展i3可以使用它的Unix域套接字和基于JSON的IPC接口，从许多编程语言。"
@@ -720,6 +751,7 @@
   description[fr]: "Qtile est un gestionnaire de fenêtres X11 configuré avec le langage de programmation Python."
   description[it]: "Qtile è un gestore di finestre X11 configurato con il linguaggio di programmazione Python."
   description[es]: "Qtile es un gestor de ventanas X11 que se configura con el lenguaje de programación Python."
+  description[pl]: "Qtile - menedżer okien dla X11, konfigurowany w Pythonie."
   description[pt_BR]: "Qtile é um gerenciador de janelas para X11 configurado por meio da linguagem de programação Python."
   description[ru]: "Qtile - это оконный менеджер X11, настроенный на язык программирования Python."
   description[zh_CN]: "Qtile是一个用Python编程语言配置的X11窗口管理器。"
@@ -754,6 +786,7 @@
   description[fr]: "bspwm est un gestionnaire de fenêtres en mosaïque qui représente les fenêtres comme les feuilles d'un arbre binaire complet. bspwm prend en charge plusieurs moniteurs et est configuré et contrôlé via des messages."
   description[it]: "bspwm è un gestore di finestre di piastrellatura che rappresenta le finestre come le foglie di un albero binario completo. bspwm supporta più monitor ed è configurato e controllato tramite messaggi."
   description[es]: "bspwm es un administrador de ventanas en mosaico que representa las ventanas como las hojas de un árbol binario completo. bspwm admite varios monitores y se configura y controla mediante mensajes."
+  description[pl]: "bspwm - kafelkowy menedżer okien reprezentujący okna jako liście pełnego drzewa binarnego."
   description[pt_BR]: "bspwm é um gerenciador de janelas em mosaico que representa as janelas como as folhas de uma árvore binária completa. Ele oferece suporte a múltiplos monitores e é configurado e controlado por meio de mensagens."
   description[ru]: "bspwm - это тайлинговый оконный менеджер, который представляет окна как листья полного двоичного дерева. bspwm поддерживает несколько мониторов и настраивается и управляется с помощью сообщений."
   description[zh_CN]: "bspwm 是一个平铺窗口管理器，它将窗口表示为完整二叉树的叶子。 bspwm 支持多个监视器，并通过消息进行配置和控制。"
@@ -779,6 +812,7 @@
   description[fr]: "Openbox est un gestionnaire de fenêtres flottantes hautement configurable avec une prise en charge étendue des normes."
   description[it]: "Openbox è un gestore di finestre mobile altamente configurabile con un ampio supporto di standard."
   description[es]: "Openbox es un administrador de ventanas flotantes altamente configurable con un amplio soporte de estándares."
+  description[pl]: "Openbox - wysoce konfigurowalny, pływający menedżer okien."
   description[pt_BR]: "Openbox é um gerenciador de janelas flutuante altamente configurável, com amplo suporte a padrões."
   description[ru]: "Openbox - это легко настраиваемый диспетчер плавающих окон с обширной поддержкой стандартов."
   description[zh_CN]: "Openbox 是一個高度可配置的浮動窗口管理器，具有廣泛的標準支持。"
@@ -832,6 +866,7 @@
     - xfce4-terminal
 - name: "Firefox and language package"
   description: "Add firefox and language pack if possible"
+  description[pl]: "Dodaj Firefoksa i pakiet językowy, jeśli to możliwe."
   hidden: false
   selected: true
   critical: false
@@ -840,6 +875,7 @@
     - firefox-i18n-$LOCALE
 - name: "Printing-Support"
   description: "Support for printing (Cups)"
+  description[pl]: "Obsługa drukowania (Cups)."
   platform: "desktop"
   hidden: false
   selected: false
@@ -860,6 +896,7 @@
     - system-config-printer
 - name: "Support for HP Printer/Scanner"
   description: "Extra Packages for HP Printer/Scanner"
+  description[pl]: "Dodatkowe pakiety do drukarek i skanerów HP"
   platform: "desktop"
   hidden: false
   selected: false
@@ -873,6 +910,7 @@
     - cups-pdf
 - name: "Accessibility Tools"
   description: "Screen reader and mouse tweaks (impaired vision)"
+  description[pl]: "Czytnik ekranu i udogodnienia myszy (osoby z wadami wzroku)"
   hidden: false
   selected: false
   critical: true

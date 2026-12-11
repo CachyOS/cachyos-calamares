@@ -11,6 +11,8 @@
 #ifndef PACKAGETREEITEM_H
 #define PACKAGETREEITEM_H
 
+#include "locale/TranslatableConfiguration.h"
+
 #include <QList>
 #include <QStandardItem>
 #include <QVariant>
@@ -53,7 +55,7 @@ public:
     QString name() const { return m_name; }
     QString packageName() const { return m_packageName; }
 
-    QString description() const { return m_description; }
+    QString description() const { return m_description.get(); }
     QString platform() const { return m_platform; }
     QString preScript() const { return m_preScript; }
     QString postScript() const { return m_postScript; }
@@ -165,7 +167,7 @@ private:
     Qt::CheckState m_selected = Qt::Unchecked;
 
     // These are only useful for groups
-    QString m_description;
+    Calamares::Locale::TranslatedString m_description;
     QString m_platform;
     QString m_preScript;
     QString m_postScript;

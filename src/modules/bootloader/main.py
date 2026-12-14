@@ -782,7 +782,9 @@ def update_limine_config(efi_directory, installation_root_path, fw_type):
     kernel_params = " ".join(get_kernel_params(uuid))
 
     with open(config_path, 'w') as config_file:
-        config_file.write("timeout: 5\n")
+        # Other systems need time to be picked. With only CachyOS, any key still stops the countdown
+        timeout = 5 if libcalamares.globalstorage.value("osproberLines") else 1
+        config_file.write(f"timeout: {timeout}\n")
         config_file.write("default_entry: 2\n")
 
         if fw_type == "efi":

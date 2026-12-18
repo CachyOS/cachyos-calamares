@@ -96,7 +96,6 @@
           - pkgfile
           - rebuild-detector
           - reflector
-          - shelly
       - name: "desktop integration"
         description: "Useful helper tools and libs for desktop usage"
         selected: true

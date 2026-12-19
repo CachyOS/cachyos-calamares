@@ -37,6 +37,7 @@ public:
     };
 
     explicit EncryptWidget( QWidget* parent = nullptr );
+    ~EncryptWidget() override;
 
     void setEncryptionCheckbox( bool preCheckEncrypt = false );
     void reset( bool checkVisible = true );
@@ -46,8 +47,8 @@ public:
     void setText( const QString& text );
 
     /**
-     * @brief setFilesystem sets the filesystem name used for password validation
-     * @param fs A QString containing the name of the filesystem
+     * @brief setFilesystem sets the filesystem type used for password validation
+     * @param fs The FileSystem::Type of the target filesystem
      */
     void setFilesystem( const FileSystem::Type fs );
 
@@ -59,14 +60,15 @@ signals:
     void stateChanged( Encryption );
 
 private:
+    bool isPassphraseValid( const QString& passphrase, const QString& confirm ) const;
     void updateState( const bool notify = true );
     void onPassphraseEdited();
     void onCheckBoxStateChanged( Calamares::checkBoxStateType checked );
 
     Ui::EncryptWidget* m_ui;
-    Encryption m_state;
+    Encryption m_state = Encryption::Disabled;
 
-    FileSystem::Type m_filesystem;
+    FileSystem::Type m_filesystem = FileSystem::Unknown;
 };
 
 #endif  // ENCRYPTWIDGET_H

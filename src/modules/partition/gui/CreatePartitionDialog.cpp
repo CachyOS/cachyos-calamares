@@ -17,8 +17,9 @@
 #include "core/ColorUtils.h"
 #include "core/KPMHelpers.h"
 #include "core/PartUtils.h"
-#include "core/PartitionInfo.h"
 #include "core/PartitionCoreModule.h"
+#include "core/PartitionInfo.h"
+#include "gui/EncryptWidget.h"
 #include "gui/PartitionDialogHelpers.h"
 #include "gui/PartitionSizeController.h"
 
@@ -103,7 +104,8 @@ CreatePartitionDialog::CreatePartitionDialog( PartitionCoreModule* core,
     for ( auto fs : FileSystemFactory::map() )
     {
         // We need to ensure zfs is added to the list if the zfs module is enabled
-        if ( ( fs->type() == FileSystem::Type::Zfs && Calamares::Settings::instance()->isModuleEnabled( "zfs" ) )
+        if ( ( fs->type() == FileSystem::Type::Zfs && Calamares::Settings::instance()
+               && Calamares::Settings::instance()->isModuleEnabled( "zfs" ) )
              || ( fs->supportCreate() != FileSystem::cmdSupportNone && fs->type() != FileSystem::Extended ) )
         {
             fsNames << userVisibleFS( fs );  // This is put into the combobox
@@ -117,15 +119,12 @@ CreatePartitionDialog::CreatePartitionDialog( PartitionCoreModule* core,
     m_ui->fsComboBox->addItems( fsNames );
 
     // Connections
-    connect( m_ui->fsComboBox, SIGNAL( activated( int ) ), SLOT( updateMountPointUi() ) );
-    connect( m_ui->extendedRadioButton, SIGNAL( toggled( bool ) ), SLOT( updateMountPointUi() ) );
+    connect( m_ui->fsComboBox, &QComboBox::currentIndexChanged, this, &CreatePartitionDialog::updateMountPointUi );
+    connect( m_ui->extendedRadioButton, &QRadioButton::toggled, this, &CreatePartitionDialog::updateMountPointUi );
+    connect(
+        m_ui->encryptWidget, &EncryptWidget::stateChanged, this, &CreatePartitionDialog::checkMountPointSelection );
 
     connect( m_ui->mountPointComboBox,
-             &QComboBox::currentTextChanged,
-             this,
-             &CreatePartitionDialog::checkMountPointSelection );
-
-    connect( m_ui->fsComboBox,
              &QComboBox::currentTextChanged,
              this,
              &CreatePartitionDialog::checkMountPointSelection );
@@ -318,14 +317,17 @@ CreatePartitionDialog::updateMountPointUi()
         FileSystem::Type type = FileSystem::typeForName( m_ui->fsComboBox->currentText() );
         enabled = !s_unmountableFS.contains( type );
 
-        if ( FileSystemFactory::map()[ FileSystem::Type::Luks ]->supportCreate() && FS::luks::canEncryptType( type )
-             && !m_role.has( PartitionRole::Extended ) )
-        {
-            m_ui->encryptWidget->show();
-            m_ui->encryptWidget->reset();
-        }
-        else if ( FileSystemFactory::map()[ FileSystem::Type::Luks2 ]->supportCreate()
-                  && FS::luks2::canEncryptType( type ) && !m_role.has( PartitionRole::Extended ) )
+        const auto* luks = FileSystemFactory::map().value( FileSystem::Type::Luks );
+        const auto* luks2 = FileSystemFactory::map().value( FileSystem::Type::Luks2 );
+        const bool zfsEnabled = ( type == FileSystem::Type::Zfs && Calamares::Settings::instance()
+                                  && Calamares::Settings::instance()->isModuleEnabled( "zfs" ) );
+        const bool canEncrypt = !m_role.has( PartitionRole::Extended )
+            && ( zfsEnabled
+                 || ( luks && luks->supportCreate() != FileSystem::cmdSupportNone && FS::luks::canEncryptType( type ) )
+                 || ( luks2 && luks2->supportCreate() != FileSystem::cmdSupportNone
+                      && FS::luks2::canEncryptType( type ) ) );
+
+        if ( canEncrypt )
         {
             m_ui->encryptWidget->show();
             m_ui->encryptWidget->reset();
@@ -335,6 +337,13 @@ CreatePartitionDialog::updateMountPointUi()
             m_ui->encryptWidget->reset();
             m_ui->encryptWidget->hide();
         }
+        m_ui->encryptWidget->setFilesystem( type );
+    }
+    else
+    {
+        m_ui->encryptWidget->reset();
+        m_ui->encryptWidget->hide();
+        m_ui->encryptWidget->setFilesystem( FileSystem::Type::Unknown );
     }
     m_ui->mountPointLabel->setEnabled( enabled );
     m_ui->mountPointComboBox->setEnabled( enabled );
@@ -342,17 +351,24 @@ CreatePartitionDialog::updateMountPointUi()
     {
         m_ui->mountPointComboBox->setCurrentText( QString() );
     }
+    checkMountPointSelection();
 }
 
 void
 CreatePartitionDialog::checkMountPointSelection()
 {
-    validateMountPoint( m_core,
-                        selectedMountPoint( m_ui->mountPointComboBox ),
-                        m_usedMountPoints,
-                        m_ui->fsComboBox->currentText(),
-                        m_ui->mountPointExplanation,
-                        m_ui->buttonBox->button( QDialogButtonBox::Ok ) );
+    QPushButton* okButton = m_ui->buttonBox->button( QDialogButtonBox::Ok );
+    const bool mountPointValid = validateMountPoint( m_core,
+                                                     selectedMountPoint( m_ui->mountPointComboBox ),
+                                                     m_usedMountPoints,
+                                                     m_ui->fsComboBox->currentText(),
+                                                     m_ui->mountPointExplanation,
+                                                     nullptr );
+    if ( okButton )
+    {
+        const bool encryptValid = ( m_ui->encryptWidget->state() != EncryptWidget::Encryption::Unconfirmed );
+        okButton->setEnabled( mountPointValid && encryptValid );
+    }
 }
 
 void

@@ -240,12 +240,12 @@ PackageModel::setData( const QModelIndex& index, const QVariant& value, int role
             using namespace std::string_view_literals;
             static constexpr std::array kDotfilePackages{"cachyos-gnome-settings"sv, "cachyos-hypr-noctalia"sv, "cachyos-i3wm-settings"sv, "cachyos-kde-settings"sv,
                                                          "cachyos-mango-noctalia"sv, "cachyos-niri-noctalia"sv, "cachyos-openbox-settings"sv, "cachyos-qtile-settings"sv,
-                                                         "cachyos-wayfire-settings"sv, "cachyos-xfce-settings"sv};
+                                                         "cachyos-umbriel-settings"sv, "cachyos-wayfire-settings"sv, "cachyos-xfce-settings"sv};
 
             size_t dotfilesCount{};
             for ( auto&& packageName : packageNames ) {
-                const auto pkgnameBytes = std::string_view{ packageName.toUtf8() };
-                if ( std::find(kDotfilePackages.begin(), kDotfilePackages.end(), pkgnameBytes ) != kDotfilePackages.end() ) {
+                const auto pkgnameBytes = packageName.toUtf8();
+                if ( std::find(kDotfilePackages.begin(), kDotfilePackages.end(), std::string_view{ pkgnameBytes } ) != kDotfilePackages.end() ) {
                     ++dotfilesCount;
                 }
             }

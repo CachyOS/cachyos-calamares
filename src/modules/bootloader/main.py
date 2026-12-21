@@ -732,10 +732,18 @@ def add_additional_entries_limine(efi_directory, installation_root_path, fw_type
 
             if fw_type == "efi" and len(partition) == 2:
                 (devname, efi_path) = partition
-                uuid = next(
-                    partition['partuuid'] for partition in partitions
-                    if partition['device'] == devname
-                )
+                uuid = None
+
+                for partition in partitions:
+                    if partition['device'] == devname:
+                        uuid = partition['partuuid']
+
+                    if uuid:
+                        break
+                else:
+                    libcalamares.utils.warning(f'Skipping entry for {devname}: no PARTUUID found')
+                    continue
+
                 config_file.write(f"//{pretty_name}\n")
                 config_file.write(f"\tprotocol: efi_chainload\n")
                 config_file.write(f"\timage_path: guid({uuid}):{efi_path}\n")

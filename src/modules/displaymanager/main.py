@@ -975,7 +975,7 @@ class DMgreetd(DisplayManager):
         else:
             self._configure_default_session(default_desktop_environment.executable)
 
-        if do_autologin and default_desktop_environment is not None:
+        if do_autologin:
             self.config_data['initial_session'] = dict(
                 command=default_desktop_environment.executable, user=username
                 )

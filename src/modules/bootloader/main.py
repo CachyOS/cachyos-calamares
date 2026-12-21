@@ -22,6 +22,7 @@
 #
 
 import fileinput
+import hashlib
 import os
 import re
 import shutil
@@ -805,7 +806,14 @@ def update_limine_config(efi_directory, installation_root_path, fw_type):
             install_efi_directory = installation_root_path + efi_directory
             splash_path = installation_root_path + splash
             if os.path.exists(splash_path):
-                shutil.copy2(splash_path, install_efi_directory)
+                wallpaper_path = shutil.copy2(splash_path, install_efi_directory)
+
+                wallpaper_hash = None
+                try:
+                    with open(wallpaper_path, "rb") as wallpaper:
+                        wallpaper_hash = hashlib.file_digest(wallpaper, 'blake2b').hexdigest()
+                except OSError as error:
+                    libcalamares.utils.warning(f'Failed to calculate wallpaper hash: {error}')
 
                 # TODO (ventureo): This should be properly packaged when
                 # limine starts supporting drop-in configuration files.
@@ -818,7 +826,11 @@ def update_limine_config(efi_directory, installation_root_path, fw_type):
                 config_file.write("term_background_bright: ffffffff\n")
                 config_file.write("term_foreground_bright: cdd6f4\n")
                 config_file.write("interface_branding:\n")
-                config_file.write(f"wallpaper: boot():/{os.path.basename(splash_path)}\n\n")
+
+                if wallpaper_hash:
+                    config_file.write(f"wallpaper: boot():/{os.path.basename(splash_path)}#{wallpaper_hash}\n\n")
+                else:
+                    config_file.write(f"wallpaper: boot():/{os.path.basename(splash_path)}\n\n")
             else:
                 libcalamares.utils.warning('Splash logo specified in limineSplashLogo not found!')
         except KeyError:

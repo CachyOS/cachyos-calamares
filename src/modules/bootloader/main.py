@@ -723,8 +723,8 @@ def add_additional_entries_limine(efi_directory, installation_root_path, fw_type
 
     partitions = libcalamares.globalstorage.value("partitions")
     config_path = os.path.join(installation_root_path + efi_directory, "limine.conf")
+    header_added = False
     with open(config_path, 'a') as config_file:
-        config_file.write("/+Other systems and bootloaders\n")
         for line in osproberOutput:
             (device, pretty_name, _, _) = line.split(":")
 
@@ -744,6 +744,10 @@ def add_additional_entries_limine(efi_directory, installation_root_path, fw_type
                     libcalamares.utils.warning(f'Skipping entry for {devname}: no PARTUUID found')
                     continue
 
+                if not header_added:
+                    config_file.write("/+Other systems and bootloaders\n")
+                    header_added = True
+
                 config_file.write(f"//{pretty_name}\n")
                 config_file.write(f"\tprotocol: efi_chainload\n")
                 config_file.write(f"\timage_path: guid({uuid}):{efi_path}\n")
@@ -753,6 +757,10 @@ def add_additional_entries_limine(efi_directory, installation_root_path, fw_type
                 drive = drive.replace("/dev/", "")
                 with open(f"/sys/block/{drive}/diskseq") as f:
                     diskseq = f.readline().strip()
+
+                if not header_added:
+                    config_file.write("/+Other systems and bootloaders\n")
+                    header_added = True
 
                 config_file.write(f"//{pretty_name}\n")
                 config_file.write(f"\tprotocol: bios_chainload\n")

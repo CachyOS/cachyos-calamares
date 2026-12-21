@@ -199,6 +199,7 @@ desktop_environments = [
     DesktopEnvironment('/usr/bin/cutefish-session', 'cutefish-xsession'),
     DesktopEnvironment('/usr/bin/river', 'river'),
     DesktopEnvironment('/usr/bin/Hyprland', 'hyprland'),
+    DesktopEnvironment('/usr/bin/start-umbriel', 'umbriel'),
 ]
 
 
@@ -946,17 +947,8 @@ class DMgreetd(DisplayManager):
     def greeter_setup(self):
         pass
 
-    def set_autologin(self, username, do_autologin, default_desktop_environment):
-        if default_desktop_environment is None:
-            # no desktop environment detected. skipping autologin
-            libcalamares.utils.warning(
-                "No default desktop environment found. skipping greetd autologin configuration."
-                )
-            return
-
+    def _configure_default_session(self, de_command):
         self.config_load()
-
-        de_command = default_desktop_environment.executable
         if os.path.exists(self.os_path("usr/bin/gtkgreet")) and os.path.exists(self.os_path("usr/bin/cage")):
             self.config_data['default_session']['command'] = "cage -d -s -- gtkgreet"
             if self.greeter_css_location:
@@ -969,9 +961,24 @@ class DMgreetd(DisplayManager):
         else:
             self.config_data['default_session']['command'] = "agreety --cmd " + de_command
 
+    def set_autologin(self, username, do_autologin, default_desktop_environment):
+        # Load the packaged preset before applying the user's autologin choice.
+        noctalia = self.os_path("usr/share/noctalia-greeter/config.toml")
+        if os.path.isfile(noctalia) and os.path.isfile(self.os_path("usr/bin/noctalia-greeter-session")):
+            import toml
+            self.config_data = toml.load(noctalia)
+        elif default_desktop_environment is None:
+            libcalamares.utils.warning(
+                "No default desktop environment found. skipping greetd autologin configuration."
+                )
+            return
+        else:
+            self._configure_default_session(default_desktop_environment.executable)
+
         if do_autologin:
-            # Log in as user, with given DE
-            self.config_data['initial_session'] = dict(command = de_command, user = username)
+            self.config_data['initial_session'] = dict(
+                command=default_desktop_environment.executable, user=username
+                )
         elif 'initial_session' in self.config_data:
             # No autologin, remove any autologin that was copied from the live ISO
             del self.config_data['initial_session']

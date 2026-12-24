@@ -34,6 +34,7 @@ public:
 private Q_SLOTS:
     void initTestCase();
     void testEmptyConfig();
+    void testDefaultFilesystemCase();
     void testLegacySize();
     void testAll();
     void testWeirdConfig();
@@ -84,6 +85,20 @@ ConfigTests::testEmptyConfig()
     QVERIFY( firmware == "efi" || firmware == "bios" );
 
     QCOMPARE( gs->value( "efiSystemPartition" ).toString(), "/boot/efi" );  // Default
+}
+
+void
+ConfigTests::testDefaultFilesystemCase()
+{
+    for ( const auto& name : { QStringLiteral( "btrfs" ), QStringLiteral( "BTRFS" ) } )
+    {
+        const QStringList choices { name, QStringLiteral( "ext4" ) };
+        Config c( nullptr );
+        c.setConfigurationMap( { { "defaultFileSystemType", name }, { "availableFileSystemTypes", choices } } );
+        QCOMPARE( c.defaultFsType(), FileSystem::Btrfs );
+        QCOMPARE( c.eraseFsType(), QStringLiteral( "btrfs" ) );
+        QCOMPARE( c.eraseFsTypes(), choices );
+    }
 }
 
 void

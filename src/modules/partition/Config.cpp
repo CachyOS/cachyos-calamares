@@ -380,7 +380,7 @@ Config::fillConfigurationFSTypes( const QVariantMap& configurationMap )
 
     // TODO: canonicalize the names? How is translation supposed to work?
     m_eraseFsTypes = Calamares::getStringList( configurationMap, "availableFileSystemTypes" );
-    if ( !m_eraseFsTypes.contains( fsRealName ) )
+    if ( !m_eraseFsTypes.contains( fsRealName, Qt::CaseInsensitive ) )
     {
         if ( !m_eraseFsTypes.isEmpty() )
         {
@@ -408,7 +408,7 @@ Config::fillConfigurationFSTypes( const QVariantMap& configurationMap )
     gs->insert( "luksFileSystemType", luksGenerationNames().find( luksGeneration ) );
 
     Q_ASSERT( !m_eraseFsTypes.isEmpty() );
-    Q_ASSERT( m_eraseFsTypes.contains( fsRealName ) );
+    Q_ASSERT( m_eraseFsTypes.contains( fsRealName, Qt::CaseInsensitive ) );
     m_eraseFsTypeChoice = fsRealName;
     m_replaceFileSystemChoice = fsRealName;
 

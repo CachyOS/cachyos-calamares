@@ -129,7 +129,7 @@ private:
 
     void updateDeviceStatePreview();
     void updateActionChoicePreview( Config::InstallChoice choice );
-    bool shouldShowEncryptWidget( Config::InstallChoice choice ) const;
+    void updateEncryptionWidget( Config::InstallChoice choice );
     void setupActions();
     OsproberEntryList getOsproberEntriesForDevice( Device* device ) const;
     void doAlongsideApply();

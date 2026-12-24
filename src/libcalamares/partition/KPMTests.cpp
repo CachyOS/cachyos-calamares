@@ -68,15 +68,12 @@ KPMTests::testFSNames()
 {
     cDebug() << "FileSystem names according to KPMCore:";
 
-    // This uses KPMCore directly, rather than Calamares partition/FileSystem.h
-    // which doesn't wrap nameForType() -- it just provides more meaningful
-    // names for FS naming on FileSystem objects.
     QStringList fsNames;
     const auto fstypes = FileSystem::types();
     fsNames.reserve( fstypes.count() );
     for ( const auto t : fstypes )
     {
-        QString s = FileSystem::nameForType( t, { "C" } );  // Untranslated
+        QString s = Calamares::Partition::kpmcoreFilesystemName( t );
         cDebug() << Logger::SubEntry << s;
         fsNames.append( s );
     }
@@ -93,6 +90,7 @@ KPMTests::testFSNames()
         calaFSNames.append( s );
     }
 
+    QCOMPARE( Calamares::Partition::untranslatedFS( FileSystem::Btrfs ), QStringLiteral( "btrfs" ) );
     QVERIFY( calaFSNames.contains( "ext2" ) );
     QVERIFY( calaFSNames.contains( "ext4" ) );
     QVERIFY( !calaFSNames.contains( "reiser" ) );

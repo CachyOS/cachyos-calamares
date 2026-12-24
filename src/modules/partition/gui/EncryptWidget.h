@@ -59,6 +59,7 @@ signals:
     void stateChanged( Encryption );
 
 private:
+    bool isZfsPassphraseTooShort( const QString& passphrase ) const;
     void updateState( const bool notify = true );
     void onPassphraseEdited();
     void onCheckBoxStateChanged( Calamares::checkBoxStateType checked );
@@ -66,7 +67,7 @@ private:
     Ui::EncryptWidget* m_ui;
     Encryption m_state;
 
-    FileSystem::Type m_filesystem;
+    FileSystem::Type m_filesystem = FileSystem::Unknown;
 };
 
 #endif  // ENCRYPTWIDGET_H

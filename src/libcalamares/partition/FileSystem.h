@@ -29,6 +29,17 @@ namespace Partition
 {
 QString DLLEXPORT prettyNameForFileSystemType( FileSystem::Type t );
 
+// KPMcore 26.12 returns display names even for the C locale.
+static inline QString
+kpmcoreFilesystemName( FileSystem::Type t )
+{
+#if WITH_KPMcore >= 0x261200
+    return FileSystem::untranslatedNameForType( t );
+#else
+    return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );
+#endif
+}
+
 /** @brief Returns a machine-readable identifier for the filesystem type
  *
  * This identifier is  used in filesystem manipulation --

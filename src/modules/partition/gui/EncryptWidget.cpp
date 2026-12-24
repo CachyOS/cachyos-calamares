@@ -96,29 +96,26 @@ EncryptWidget::reset( bool checkVisible )
     m_ui->m_confirmLineEdit->setVisible( !checkVisible );
 }
 
+bool
+EncryptWidget::isZfsPassphraseTooShort( const QString& passphrase ) const
+{
+    return m_filesystem == FileSystem::Zfs && passphrase.length() < ZFS_MIN_LENGTH;
+}
+
 EncryptWidget::Encryption
 EncryptWidget::state() const
 {
-    Encryption newState = Encryption::Unconfirmed;
-
-    if ( m_ui->m_encryptCheckBox->isChecked() || !m_ui->m_encryptCheckBox->isVisible() )
+    if ( !m_ui->m_encryptCheckBox->isChecked() && m_ui->m_encryptCheckBox->isVisible() )
     {
-        if ( !m_ui->m_passphraseLineEdit->text().isEmpty()
-             && m_ui->m_passphraseLineEdit->text() == m_ui->m_confirmLineEdit->text() )
-        {
-            newState = Encryption::Confirmed;
-        }
-        else
-        {
-            newState = Encryption::Unconfirmed;
-        }
-    }
-    else
-    {
-        newState = Encryption::Disabled;
+        return Encryption::Disabled;
     }
 
-    return newState;
+    const QString passphrase = m_ui->m_passphraseLineEdit->text();
+    if ( passphrase.isEmpty() || isZfsPassphraseTooShort( passphrase ) || passphrase != m_ui->m_confirmLineEdit->text() )
+    {
+        return Encryption::Unconfirmed;
+    }
+    return Encryption::Confirmed;
 }
 
 void
@@ -155,7 +152,8 @@ applyPixmap( QLabel* label, Calamares::ImageType pixmap )
 void
 EncryptWidget::updateState( const bool notify )
 {
-    if ( m_ui->m_passphraseLineEdit->isVisible() )
+    // The filesystem can change while the entire widget is hidden.
+    if ( m_ui->m_passphraseLineEdit->isVisibleTo( this ) )
     {
         QString p1 = m_ui->m_passphraseLineEdit->text();
         QString p2 = m_ui->m_confirmLineEdit->text();
@@ -165,7 +163,7 @@ EncryptWidget::updateState( const bool notify )
             applyPixmap( m_ui->m_iconLabel, Calamares::StatusWarning );
             m_ui->m_iconLabel->setToolTip( tr( "Please enter the same passphrase in both boxes.", "@tooltip" ) );
         }
-        else if ( m_filesystem == FileSystem::Zfs && p1.length() < ZFS_MIN_LENGTH )
+        else if ( isZfsPassphraseTooShort( p1 ) )
         {
             applyPixmap( m_ui->m_iconLabel, Calamares::StatusError );
             m_ui->m_iconLabel->setToolTip(

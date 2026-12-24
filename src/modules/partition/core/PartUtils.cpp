@@ -17,6 +17,7 @@
 
 #include "GlobalStorage.h"
 #include "JobQueue.h"
+#include "partition/FileSystem.h"
 #include "partition/Mount.h"
 #include "partition/PartitionIterator.h"
 #include "partition/PartitionQuery.h"
@@ -587,10 +588,14 @@ canonicalFilesystemName( const QString& fsName, FileSystem::Type* fsType )
         return QStringLiteral( "ext4" );
     }
 
-    QStringList fsLanguage { QLatin1String( "C" ) };  // Required language list to turn off localization
-
-    if ( ( type = FileSystem::typeForName( fsName, fsLanguage ) ) != FileSystem::Unknown )
+#if WITH_KPMcore >= 0x261200
+    const auto exactType = FileSystem::typeForUntranslatedName( fsName );
+#else
+    const auto exactType = FileSystem::typeForName( fsName, { QStringLiteral( "C" ) } );
+#endif
+    if ( exactType != FileSystem::Unknown )
     {
+        type = exactType;
         return fsName;
     }
 
@@ -598,23 +603,15 @@ canonicalFilesystemName( const QString& fsName, FileSystem::Type* fsType )
     const auto fstypes = FileSystem::types();
     for ( FileSystem::Type t : fstypes )
     {
-        if ( 0 == QString::compare( fsName, FileSystem::nameForType( t, fsLanguage ), Qt::CaseInsensitive ) )
+        const QString fsRealName = Calamares::Partition::kpmcoreFilesystemName( t );
+        if ( 0 == QString::compare( fsName, fsRealName, Qt::CaseInsensitive ) )
         {
-            QString fsRealName = FileSystem::nameForType( t, fsLanguage );
-            if ( fsType )
-            {
-                *fsType = t;
-            }
+            type = t;
             return fsRealName;
         }
     }
 
     cWarning() << "Filesystem" << fsName << "not found, using ext4";
-    // fsType can be used to check whether fsName was a valid filesystem.
-    if ( fsType )
-    {
-        *fsType = FileSystem::Unknown;
-    }
 #ifdef DEBUG_FILESYSTEMS
     // This bit is for distros who are debugging their settings, and shows
     // all the strings that KPMCore is matching against for FS type.
@@ -625,10 +622,11 @@ canonicalFilesystemName( const QString& fsName, FileSystem::Type* fsType )
         d << "Available types (" << fstypes.count() << ')';
         for ( FileSystem::Type t : fstypes )
         {
-            d << TR( static_cast< int >( t ), FileSystem::nameForType( t, fsLanguage ) );
+            d << TR( static_cast< int >( t ), Calamares::Partition::kpmcoreFilesystemName( t ) );
         }
     }
 #endif
+    // fsType can be used to check whether fsName was a valid filesystem.
     type = FileSystem::Unknown;
     return QStringLiteral( "ext4" );
 }

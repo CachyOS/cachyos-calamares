@@ -54,6 +54,7 @@
 #include <QFutureWatcher>
 #include <QLabel>
 #include <QListView>
+#include <QSignalBlocker>
 #include <QtConcurrent/QtConcurrent>
 
 using Calamares::Partition::findPartitionByPath;
@@ -459,18 +460,6 @@ ChoicePage::continueApplyDeviceChoice()
 void
 ChoicePage::onActionChanged()
 {
-    if ( m_enableEncryptionWidget )
-    {
-        if ( m_config->installChoice() == InstallChoice::Erase && m_eraseFsTypesChoiceComboBox )
-        {
-            m_encryptWidget->setFilesystem( FileSystem::typeForName( m_eraseFsTypesChoiceComboBox->currentText() ) );
-        }
-        else if ( m_config->installChoice() == InstallChoice::Replace && m_replaceFsTypesChoiceComboBox )
-        {
-            m_encryptWidget->setFilesystem( FileSystem::typeForName( m_replaceFsTypesChoiceComboBox->currentText() ) );
-        }
-    }
-
     Device* currd = selectedDevice();
     if ( currd )
     {
@@ -494,6 +483,7 @@ void
 ChoicePage::applyActionChoice( InstallChoice choice )
 {
     cDebug() << "InstallChoice" << choice << Config::installChoiceNames().find( choice );
+    updateEncryptionWidget( choice );
     m_beforePartitionBarsView->selectionModel()->disconnect( SIGNAL( currentRowChanged( QModelIndex, QModelIndex ) ) );
     auto priorSelection = m_beforePartitionBarsView->selectionModel()->currentIndex();
     m_beforePartitionBarsView->selectionModel()->clearSelection();
@@ -1062,15 +1052,6 @@ ChoicePage::updateActionChoicePreview( InstallChoice choice )
     {
     case InstallChoice::Alongside:
     {
-        if ( m_enableEncryptionWidget )
-        {
-            m_encryptWidget->show();
-            if ( m_config->preCheckEncryption() && !m_preCheckActivated )
-            {
-                m_encryptWidget->setEncryptionCheckbox( true );
-                m_preCheckActivated = true;
-            }
-        }
         m_previewBeforeLabel->setText( tr( "Current:", "@label" ) );
         m_selectLabel->setText( tr( "<strong>Select a partition to shrink, "
                                     "then drag the bottom bar to resize</strong>" ) );
@@ -1122,15 +1103,6 @@ ChoicePage::updateActionChoicePreview( InstallChoice choice )
     case InstallChoice::Erase:
     case InstallChoice::Replace:
     {
-        if ( shouldShowEncryptWidget( choice ) )
-        {
-            m_encryptWidget->show();
-            if ( m_config->preCheckEncryption() && !m_preCheckActivated )
-            {
-                m_encryptWidget->setEncryptionCheckbox( true );
-                m_preCheckActivated = true;
-            }
-        }
         m_previewBeforeLabel->setText( tr( "Current:", "@label" ) );
         m_afterPartitionBarsView = new PartitionBarsView( m_previewAfterFrame );
         m_afterPartitionBarsView->setNestedPartitionsMode( mode );
@@ -1186,7 +1158,6 @@ ChoicePage::updateActionChoicePreview( InstallChoice choice )
         m_previewAfterFrame->hide();
         m_previewBeforeLabel->setText( tr( "Current:", "@label" ) );
         m_previewAfterLabel->hide();
-        m_encryptWidget->hide();
         break;
     }
 
@@ -1777,22 +1748,43 @@ ChoicePage::createBootloaderPanel()
     return panelWidget;
 }
 
-bool
-ChoicePage::shouldShowEncryptWidget( Config::InstallChoice choice ) const
+void
+ChoicePage::updateEncryptionWidget( InstallChoice choice )
 {
-    bool suitableFS = true;
-    if ( !m_config->allowZfsEncryption()
-         && ( ( m_eraseFsTypesChoiceComboBox && m_eraseFsTypesChoiceComboBox->isVisible()
-                && m_eraseFsTypesChoiceComboBox->currentText() == "zfs" )
-              || ( m_replaceFsTypesChoiceComboBox && m_replaceFsTypesChoiceComboBox->isVisible()
-                   && m_replaceFsTypesChoiceComboBox->currentText() == "zfs" ) ) )
+    if ( !m_enableEncryptionWidget || choice == InstallChoice::Manual || choice == InstallChoice::NoChoice )
     {
-        suitableFS = false;
+        m_encryptWidget->hide();
+        return;
     }
 
-    const bool suitableChoice
-        = choice == InstallChoice::Erase || choice == InstallChoice::Alongside || choice == InstallChoice::Replace;
-    return suitableChoice && m_enableEncryptionWidget && suitableFS;
+    auto fsType = m_config->defaultFsType();
+    if ( choice == InstallChoice::Erase || choice == InstallChoice::Replace )
+    {
+        const auto fsName = choice == InstallChoice::Erase ? m_config->eraseFsType() : m_config->replaceModeFilesystem();
+        PartUtils::canonicalFilesystemName( fsName, &fsType );
+    }
+
+    // Programmatic checkbox changes must not re-enter applyActionChoice().
+    const QSignalBlocker blocker( m_encryptWidget );
+    m_encryptWidget->setFilesystem( fsType );
+    if ( fsType == FileSystem::Zfs && !m_config->allowZfsEncryption() )
+    {
+        if ( m_encryptWidget->isEncryptionCheckboxChecked() )
+        {
+            // Only reapply the default if we forced encryption off.
+            m_preCheckActivated = false;
+            m_encryptWidget->setEncryptionCheckbox( false );
+        }
+        m_encryptWidget->hide();
+        return;
+    }
+
+    m_encryptWidget->show();
+    if ( m_config->preCheckEncryption() && !m_preCheckActivated )
+    {
+        m_encryptWidget->setEncryptionCheckbox( true );
+        m_preCheckActivated = true;
+    }
 }
 
 void

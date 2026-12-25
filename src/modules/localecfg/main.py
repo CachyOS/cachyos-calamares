@@ -113,6 +113,28 @@ def rewrite_locale_gen(srcfilename, destfilename, locale_conf):
                 gen.write("# Missing: %s\n" % locale)
 
 
+def with_charset(locale, filename):
+    """
+    Returns @p locale with its charset, if the locale.gen file @p filename
+    lists it as a UTF-8 locale without a charset in the name, such as
+    "en_IN UTF-8". The C library knows the charset of the plain name, but
+    libX11 has its own table, where en_IN means ISO8859-1.
+    """
+    if "." in locale:
+        return locale
+    try:
+        with open(filename, "r") as gen:
+            for line in gen:
+                name, uncommented = extract_locale(line)
+                if name == locale and uncommented.split()[1] == "UTF-8":
+                    # The charset goes before the modifier: ca_ES.UTF-8@valencia
+                    base, at, modifier = locale.partition("@")
+                    return base + ".UTF-8" + at + modifier
+    except FileNotFoundError:
+        pass
+    return locale
+
+
 def run():
     """ Create locale """
     import libcalamares
@@ -158,6 +180,7 @@ def run():
         rewrite_locale_gen(target_locale_gen, target_locale_gen, locale_conf)
         libcalamares.utils.target_env_call(['locale-gen'])
         libcalamares.utils.debug('{!s} done'.format(target_locale_gen))
+        locale_conf = {k: with_charset(v, target_locale_gen) for k, v in locale_conf.items()}
 
     # write /etc/locale.conf
     with open(target_locale_conf_path, "w") as lcf:

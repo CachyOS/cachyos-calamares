@@ -24,6 +24,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QStandardPaths>
+#include <QThread>
 #include <qcontainerfwd.h>
 #include <qmessagebox.h>
 
@@ -209,10 +210,17 @@ mount( const std::string& device_path,
 Python::Object
 show_warning( const std::string& title, const std::string& description )
 {
-    QMessageBox::warning( 0,
-                         QString::fromStdString( title ),
-                         QString::fromStdString( description ),
-                         QMessageBox::Ok );
+    // Jobs run in their own thread, but widgets can only be used in the GUI thread
+    QMetaObject::invokeMethod(
+        qApp,
+        [ & ]
+        {
+            QMessageBox::warning( nullptr,
+                                  QString::fromStdString( title ),
+                                  QString::fromStdString( description ),
+                                  QMessageBox::Ok );
+        },
+        QThread::currentThread() == qApp->thread() ? Qt::DirectConnection : Qt::BlockingQueuedConnection );
     return Python::None();
 }
 

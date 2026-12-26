@@ -218,24 +218,29 @@ def get_kernel_params(uuid):
     return kernel_params
 
 
-def create_systemd_boot_conf(installation_root_path, efi_dir, uuid, kernel, kernel_version):
+def write_kernel_cmdline(installation_root_path, uuid):
     """
-    Creates systemd-boot configuration files based on given parameters.
+    Writes the kernel parameters to /etc/kernel/cmdline, for kernel-install and sdboot-manage
 
     :param installation_root_path: A string containing the absolute path to the root of the installation
-    :param efi_dir: A string containing the path to the efi dir relative to the root of the installation
     :param uuid: A string containing the UUID of the root volume
-    :param kernel: A string containing the path to the kernel relative to the root of the installation
-    :param kernel_version: The kernel version string
     """
-
-    # Get the kernel params and write them to /etc/kernel/cmdline
-    # This file is used by kernel-install
     kernel_params = " ".join(get_kernel_params(uuid))
     kernel_cmdline_path = os.path.join(installation_root_path, "etc", "kernel")
     os.makedirs(kernel_cmdline_path, exist_ok=True)
     with open(os.path.join(kernel_cmdline_path, "cmdline"), "w") as cmdline_file:
         cmdline_file.write(kernel_params)
+
+
+def create_systemd_boot_conf(installation_root_path, efi_dir, kernel, kernel_version):
+    """
+    Creates systemd-boot configuration files based on given parameters.
+
+    :param installation_root_path: A string containing the absolute path to the root of the installation
+    :param efi_dir: A string containing the path to the efi dir relative to the root of the installation
+    :param kernel: A string containing the path to the kernel relative to the root of the installation
+    :param kernel_version: The kernel version string
+    """
 
     libcalamares.utils.debug(f"Configuring kernel version {kernel_version}")
 
@@ -561,12 +566,18 @@ def install_systemd_boot(efi_directory):
                      "--path={!s}".format(install_efi_directory),
                      "install"], stderr=subprocess.STDOUT, stdout=subprocess.PIPE)
 
-    for (kernel, kernel_type, kernel_version) in get_kernels(installation_root_path):
-        create_systemd_boot_conf(installation_root_path,
-                                 efi_directory,
-                                 uuid,
-                                 kernel,
-                                 kernel_version)
+    write_kernel_cmdline(installation_root_path, uuid)
+
+    # With systemd-boot-manager, bootloader-post-setup creates the entries, on the same
+    # condition. Entries of kernel-install would only be duplicates, with their own
+    # kernels and initrds.
+    if not (have_program_in_target("sdboot-manage")
+            and libcalamares.utils.target_env_call(["bootctl", "is-installed"]) == 0):
+        for (kernel, kernel_type, kernel_version) in get_kernels(installation_root_path):
+            create_systemd_boot_conf(installation_root_path,
+                                     efi_directory,
+                                     kernel,
+                                     kernel_version)
 
     create_loader(loader_path, installation_root_path)
 

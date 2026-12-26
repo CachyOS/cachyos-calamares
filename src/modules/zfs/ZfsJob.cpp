@@ -252,12 +252,13 @@ ZfsJob::exec()
         QString poolOptions = m_poolOptions;
         if ( bootloader == "grub" )
         {
-            // The features that GRUB can read don't include encryption
-            if ( !encrypt )
+            // The features that GRUB can read don't include encryption. Only the root pool is
+            // unlocked during boot, so only that one can do without them.
+            if ( !encrypt || mountpoint != "/" )
             {
                 poolOptions.append( " -o compatibility=grub2" );
             }
-            else if ( mountpoint == ( hasBootPartition ? "/boot" : "/" ) )
+            else if ( !hasBootPartition )
             {
                 return Calamares::JobResult::error(
                     tr( "Failed to create zpool" ),

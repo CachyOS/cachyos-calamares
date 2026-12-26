@@ -208,7 +208,7 @@ def find_initcpio_features(partitions, root_mount_point):
     hooks = [h for h in (hooks_prepend + hooks + hooks_append) if h not in hooks_remove]
 
     # remove plymouth hook for zfs with encryption
-    if uses_zfs and (is_zfs_native_encrypted or encrypt_hook):
+    if uses_zfs and (is_zfs_native_encrypted or encrypt_hook) and "plymouth" in hooks:
         libcalamares.utils.debug("Removing plymouth hook from initramfs")
         hooks.remove("plymouth")
 

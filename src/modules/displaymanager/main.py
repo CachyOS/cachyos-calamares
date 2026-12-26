@@ -200,6 +200,8 @@ desktop_environments = [
     DesktopEnvironment('/usr/bin/river', 'river'),
     DesktopEnvironment('/usr/bin/Hyprland', 'hyprland'),
     DesktopEnvironment('/usr/bin/start-umbriel', 'umbriel'),
+    DesktopEnvironment('/usr/bin/niri-session', 'niri'),
+    DesktopEnvironment('/usr/bin/mango', 'mango'),
 ]
 
 

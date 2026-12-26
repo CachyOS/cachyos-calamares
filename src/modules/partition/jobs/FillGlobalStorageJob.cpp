@@ -88,7 +88,7 @@ mapForPartition( Partition* partition, const QString& uuid )
     map[ "partlabel" ] = partition->label();
     map[ "partuuid" ] = partition->uuid();
     map[ "mountPoint" ] = PartitionInfo::mountPoint( partition );
-    map[ "fsName" ] = userVisibleFS( partition->fileSystem() );
+    map[ "fsName" ] = Calamares::Partition::kpmcoreFilesystemName( partition->fileSystem().type() );
     map[ "fs" ] = untranslatedFS( partition->fileSystem() );
     map[ "parttype" ] = partition->type();
     map[ "partattrs" ] = partition->attributes();

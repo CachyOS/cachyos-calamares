@@ -557,9 +557,9 @@ def install_systemd_boot(efi_directory):
     loader_path = os.path.join(install_efi_directory,
                                "loader",
                                "loader.conf")
-    subprocess.check_call(["bootctl",
-                     "--path={!s}".format(install_efi_directory),
-                     "install"], stderr=subprocess.STDOUT, stdout=subprocess.PIPE)
+    install_or_skip_uefi(subprocess.check_call,
+                         ["bootctl", "--path={!s}".format(install_efi_directory), "install"],
+                         "--variables=no")
 
     for (kernel, kernel_type, kernel_version) in get_kernels(installation_root_path):
         create_systemd_boot_conf(installation_root_path,
@@ -649,9 +649,12 @@ def run_grub_install(fw_type, partitions, efi_directory, install_hybrid_grub):
 
         if is_zfs:
             # Needs environment to be set for GRUB, so go via the shell
-            check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 " + " ".join(grubinstall_command)])
+            def call(command):
+                check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 " + " ".join(command)])
         else:
-            check_target_env_call(grubinstall_command)
+            call = check_target_env_call
+
+        install_or_skip_uefi(call, grubinstall_command, "--no-nvram")
 
     else:
         if libcalamares.globalstorage.value("bootLoader") is None and install_hybrid_grub:
@@ -696,6 +699,24 @@ def show_broken_uefi_warning():
         "but not listed in the entry list. You need to select drive on which you "
         "install the system by yourself for default boot later."
     )
+
+def install_or_skip_uefi(call, command, skip_uefi_option):
+    """
+    Runs an installation command. If it fails, runs it again without writing to the UEFI
+    variables, because some firmwares don't allow that. The firmware can still start the
+    fallback bootloader (EFI/BOOT) of the drive.
+
+    :param call: The function that runs the command and raises CalledProcessError if it fails
+    :param command: The command as a list
+    :param skip_uefi_option: The option of the command to not write to the UEFI variables
+    """
+    try:
+        call(command)
+    except subprocess.CalledProcessError:
+        libcalamares.utils.warning(f"{command[0]} failed, trying again with {skip_uefi_option}")
+        call(command + [skip_uefi_option])
+        show_broken_uefi_warning()
+
 
 def get_partition_drive(partition):
     devname = partition.replace("/dev/", "")

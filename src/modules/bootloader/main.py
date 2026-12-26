@@ -710,6 +710,27 @@ def get_partition_drive(partition):
     drive = f"/dev/{os.path.basename(parent_blockdev)}"
     return drive, partition_number
 
+def get_limine_disk_id(drive):
+    """
+    Returns the limine.conf option that identifies @p drive by its partition table
+
+    BIOS drive numbers are not known here, and they change with the boot order.
+
+    :param drive: The path of the disk, e.g. /dev/sda
+    :return: A line like "mbr_id: 1234abcd", or None if the disk has no id
+    """
+    try:
+        output = subprocess.check_output(["blkid", "-p", "-o", "export", drive], universal_newlines=True)
+    except subprocess.CalledProcessError:
+        return None
+
+    tags = dict(line.split("=", 1) for line in output.splitlines() if "=" in line)
+    option = {"dos": "mbr_id", "gpt": "gpt_uuid"}.get(tags.get("PTTYPE"))
+    if option is None or "PTUUID" not in tags:
+        return None
+    return f"{option}: {tags['PTUUID']}"
+
+
 def add_additional_entries_limine(efi_directory, installation_root_path, fw_type):
     """
     :param efi_directory: The path to the efi directory relative to the root
@@ -742,14 +763,14 @@ def add_additional_entries_limine(efi_directory, installation_root_path, fw_type
             elif fw_type != "efi" and len(partition) == 1:
                 (devname,) = partition
                 drive, partition_number = get_partition_drive(devname)
-                drive = drive.replace("/dev/", "")
-                with open(f"/sys/block/{drive}/diskseq") as f:
-                    diskseq = f.readline().strip()
+                disk_id = get_limine_disk_id(drive)
+                if disk_id is None:
+                    libcalamares.utils.warning(f"No partition table id for {drive}, not listing {pretty_name}")
+                    continue
 
                 config_file.write(f"//{pretty_name}\n")
                 config_file.write(f"\tprotocol: bios_chainload\n")
-                if diskseq:
-                    config_file.write(f"\tdrive: {diskseq}\n")
+                config_file.write(f"\t{disk_id}\n")
                 config_file.write(f"\tpartition: {partition_number}\n")
 
 

@@ -28,7 +28,6 @@ if pacman -Qq limine 2>/dev/null; then
     done
 elif pacman -Qq systemd-boot-manager 2>/dev/null && bootctl is-installed 2>/dev/null; then
     echo "Enable systemd boot manager for automatic boot entry generation"
-    rm -rf /boot/loader/entries/*
     sdboot-manage gen || exit 1
 fi
 

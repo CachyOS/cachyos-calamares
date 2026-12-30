@@ -219,39 +219,18 @@ def get_kernel_params(uuid):
     return kernel_params
 
 
-def create_systemd_boot_conf(installation_root_path, efi_dir, uuid, kernel, kernel_version):
+def write_kernel_cmdline(installation_root_path, uuid):
     """
-    Creates systemd-boot configuration files based on given parameters.
+    Writes the kernel parameters to /etc/kernel/cmdline
 
     :param installation_root_path: A string containing the absolute path to the root of the installation
-    :param efi_dir: A string containing the path to the efi dir relative to the root of the installation
     :param uuid: A string containing the UUID of the root volume
-    :param kernel: A string containing the path to the kernel relative to the root of the installation
-    :param kernel_version: The kernel version string
     """
-
-    # Get the kernel params and write them to /etc/kernel/cmdline
-    # This file is used by kernel-install
     kernel_params = " ".join(get_kernel_params(uuid))
     kernel_cmdline_path = os.path.join(installation_root_path, "etc", "kernel")
     os.makedirs(kernel_cmdline_path, exist_ok=True)
     with open(os.path.join(kernel_cmdline_path, "cmdline"), "w") as cmdline_file:
         cmdline_file.write(kernel_params)
-
-    libcalamares.utils.debug(f"Configuring kernel version {kernel_version}")
-
-    # get the machine-id
-    machine_id = get_machine_id(installation_root_path)
-
-    # Ensure the directory exists
-    machine_dir = os.path.join(installation_root_path + efi_dir, machine_id)
-    os.makedirs(machine_dir, exist_ok=True)
-
-    # Call kernel-install for each kernel
-    libcalamares.utils.target_env_process_output(["kernel-install",
-                                                  "add",
-                                                  kernel_version,
-                                                  os.path.join("/", kernel)])
 
 
 def create_loader(loader_path, installation_root_path):
@@ -486,43 +465,6 @@ def efi_boot_next():
         subprocess.call([boot_mgr, "-n", boot_entry])
 
 
-def get_kernels(installation_root_path):
-    """
-    Gets a list of kernels and associated values for each kernel.  This will work as is for many distros.
-    If not, it should be safe to modify it to better support your distro
-
-    :param installation_root_path: A string with the absolute path to the root of the installation
-
-    Returns a list of 3-tuples
-
-    Each 3-tuple contains the kernel, kernel_type and kernel_version
-    """
-    try:
-        kernel_search_path = libcalamares.job.configuration["kernelSearchPath"]
-    except KeyError:
-        libcalamares.utils.warning("No kernel pattern found in configuration, using '/usr/lib/modules'")
-        kernel_search_path = "/usr/lib/modules"
-        pass
-
-    kernel_list = []
-
-    try:
-        kernel_pattern = libcalamares.job.configuration["kernelPattern"]
-    except KeyError:
-        libcalamares.utils.warning("No kernel pattern found in configuration, using 'vmlinuz'")
-        kernel_pattern = "vmlinuz"
-        pass
-
-    # find all the installed kernels
-    for root, dirs, files in os.walk(os.path.join(installation_root_path, kernel_search_path.lstrip('/'))):
-        for file in files:
-            if re.search(kernel_pattern, file):
-                rel_root = os.path.relpath(root, installation_root_path)
-                kernel_list.append((os.path.join(rel_root, file), "default", os.path.basename(root)))
-
-    return kernel_list
-
-
 def install_clr_boot_manager():
     """
     Installs clr-boot-manager as the bootloader for EFI systems
@@ -562,13 +504,8 @@ def install_systemd_boot(efi_directory):
                      "--path={!s}".format(install_efi_directory),
                      "install"], stderr=subprocess.STDOUT, stdout=subprocess.PIPE)
 
-    for (kernel, kernel_type, kernel_version) in get_kernels(installation_root_path):
-        create_systemd_boot_conf(installation_root_path,
-                                 efi_directory,
-                                 uuid,
-                                 kernel,
-                                 kernel_version)
-
+    # systemd-boot-manager creates the entries in bootloader-post-setup
+    write_kernel_cmdline(installation_root_path, uuid)
     create_loader(loader_path, installation_root_path)
 
 

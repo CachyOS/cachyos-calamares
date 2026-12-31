@@ -28,10 +28,11 @@ import re
 import shutil
 import subprocess
 import json
+from functools import wraps
 
 import libcalamares
 
-from libcalamares.utils import target_env_call, check_target_env_call, check_target_env_output
+from libcalamares.utils import check_target_env_call, check_target_env_output
 
 import gettext
 
@@ -487,6 +488,64 @@ def install_clr_boot_manager():
     check_target_env_call(["clr-boot-manager", "update"])
 
 
+def show_broken_uefi_warning():
+    libcalamares.utils.show_warning(
+        "Bootloader installation partially broken",
+        "Due to a probably bug of your UEFI, system bootloader has been installed "
+        "but not listed in the entry list. You need to select drive on which you "
+        "install the system by yourself for default boot later."
+    )
+
+
+def fallbacks(fallback_options):
+    """
+    Decorator for functions that install a bootloader. If the installation fails, it is tried
+    again with @p fallback_options, because some firmwares don't allow writing UEFI variables.
+
+    The decorated function returns True if the fallback was used.
+
+    :param fallback_options: The options that the second try adds to the keyword "options"
+    """
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            try:
+                func(*args, **kwargs)
+                return False
+            except subprocess.CalledProcessError as e:
+                libcalamares.utils.warning(f"{e}. Retrying with {fallback_options}")
+                options = kwargs.pop("options", ())
+                func(*args, options=[*options, *fallback_options], **kwargs)
+                show_broken_uefi_warning()
+                return True
+
+        return wrapper
+    return decorator
+
+
+@fallbacks(["--variables=no"])
+def run_bootctl_install(efi_directory, *, options=()):
+    subprocess.check_call(["bootctl", f"--path={efi_directory}", "install", *options])
+
+
+@fallbacks(["--no-nvram"])
+def run_grub_efi_install(target, efi_directory, bootloader_id, *, environment=(), options=()):
+    check_target_env_call([
+        "env", *environment,
+        libcalamares.job.configuration["grubInstall"],
+        f"--target={target}",
+        f"--efi-directory={efi_directory}",
+        f"--bootloader-id={bootloader_id}",
+        "--force",
+        *options
+    ])
+
+
+@fallbacks(["--skip-uefi", "--fallback"])
+def run_limine_efi_install(*, options=()):
+    check_target_env_call(["limine-install", *options])
+
+
 def install_systemd_boot(efi_directory):
     """
     Installs systemd-boot as bootloader for EFI setups.
@@ -500,9 +559,7 @@ def install_systemd_boot(efi_directory):
     loader_path = os.path.join(install_efi_directory,
                                "loader",
                                "loader.conf")
-    subprocess.check_call(["bootctl",
-                     "--path={!s}".format(install_efi_directory),
-                     "install"], stderr=subprocess.STDOUT, stdout=subprocess.PIPE)
+    run_bootctl_install(install_efi_directory)
 
     # systemd-boot-manager creates the entries in bootloader-post-setup
     write_kernel_cmdline(installation_root_path, uuid)
@@ -578,18 +635,8 @@ def run_grub_install(fw_type, partitions, efi_directory, install_hybrid_grub):
         efi_bootloader_id = efi_label(efi_directory)
         efi_target, efi_grub_file, efi_boot_file = get_grub_efi_parameters()
 
-        grubinstall_command = [
-            libcalamares.job.configuration["grubInstall"],
-            "--target=" + efi_target,
-            "--efi-directory=" + efi_directory,
-            "--bootloader-id=" + efi_bootloader_id,
-            "--force"]
-
-        if is_zfs:
-            # Needs environment to be set for GRUB, so go via the shell
-            check_target_env_call(["sh", "-c", "ZPOOL_VDEV_NAME_PATH=1 " + " ".join(grubinstall_command)])
-        else:
-            check_target_env_call(grubinstall_command)
+        environment = ["ZPOOL_VDEV_NAME_PATH=1"] if is_zfs else []
+        run_grub_efi_install(efi_target, efi_directory, efi_bootloader_id, environment=environment)
 
     else:
         if libcalamares.globalstorage.value("bootLoader") is None and install_hybrid_grub:
@@ -626,14 +673,6 @@ def run_grub_install(fw_type, partitions, efi_directory, install_hybrid_grub):
                                    "--force",
                                    boot_loader_install_path])
 
-
-def show_broken_uefi_warning():
-    libcalamares.utils.show_warning(
-        "Bootloader installation partially broken",
-        "Due to a probably bug of your UEFI, system bootloader has been installed "
-        "but not listed in the entry list. You need to select drive on which you "
-        "install the system by yourself for default boot later."
-    )
 
 def get_partition_drive(partition):
     devname = partition.replace("/dev/", "")
@@ -844,15 +883,7 @@ def install_limine(efi_directory, fw_type):
     if fw_type == "efi":
         libcalamares.utils.debug("Bootloader: limine (efi)")
 
-        exit_code = target_env_call(["limine-install"])
-
-        # Retry using fallback option if initial attempt failed
-        if exit_code != 0:
-            libcalamares.utils.warning("Failed to install limine bootloader, trying fallback option")
-
-            check_target_env_call(["limine-install", "--skip-uefi", "--fallback"])
-            show_broken_uefi_warning()
-
+        if run_limine_efi_install():
             config_path = os.path.join(installation_root_path + "/etc/default", "limine")
             with open(config_path, 'a') as config:
                 config.write("SKIP_UEFI=yes\n")

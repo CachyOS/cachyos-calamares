@@ -105,17 +105,27 @@ EncryptWidget::isZfsPassphraseTooShort( const QString& passphrase ) const
 EncryptWidget::Encryption
 EncryptWidget::state() const
 {
-    if ( !m_ui->m_encryptCheckBox->isChecked() && m_ui->m_encryptCheckBox->isVisible() )
+    Encryption newState = Encryption::Unconfirmed;
+
+    if ( m_ui->m_encryptCheckBox->isChecked() || !m_ui->m_encryptCheckBox->isVisible() )
     {
-        return Encryption::Disabled;
+        if ( !m_ui->m_passphraseLineEdit->text().isEmpty()
+            && m_ui->m_passphraseLineEdit->text() == m_ui->m_confirmLineEdit->text()
+            && !isZfsPassphraseTooShort(m_ui->m_passphraseLineEdit->text()) )
+        {
+            newState = Encryption::Confirmed;
+        }
+        else
+        {
+            newState = Encryption::Unconfirmed;
+        }
+    }
+    else
+    {
+        newState = Encryption::Disabled;
     }
 
-    const QString passphrase = m_ui->m_passphraseLineEdit->text();
-    if ( passphrase.isEmpty() || isZfsPassphraseTooShort( passphrase ) || passphrase != m_ui->m_confirmLineEdit->text() )
-    {
-        return Encryption::Unconfirmed;
-    }
-    return Encryption::Confirmed;
+    return newState;
 }
 
 void

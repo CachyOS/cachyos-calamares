@@ -20,6 +20,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 
+#include <algorithm>
 #include <unistd.h>
 
 /** @brief Returns the alphanumeric portion of a string
@@ -186,10 +187,10 @@ ZfsJob::exec()
 
     const auto bootloader = gs->value( "packagechooser_bootloader" ).toString();
 
-    if (bootloader == "grub")
-    {
-        m_poolOptions.append( " -o compatibility=grub2" );
-    }
+    const bool hasBootPartition
+        = std::any_of( partitions.cbegin(),
+                       partitions.cend(),
+                       []( const QVariant& p ) { return p.toMap().value( "mountPoint" ).toString() == "/boot"; } );
 
     QVariantList poolNames;
 
@@ -248,6 +249,24 @@ ZfsJob::exec()
             }
         }
 
+        QString poolOptions = m_poolOptions;
+        if ( bootloader == "grub" )
+        {
+            // The features that GRUB can read don't include encryption. Only the root pool is
+            // unlocked during boot, so only that one can do without them.
+            if ( !encrypt || mountpoint != "/" )
+            {
+                poolOptions.append( " -o compatibility=grub2" );
+            }
+            else if ( !hasBootPartition )
+            {
+                return Calamares::JobResult::error(
+                    tr( "Failed to create zpool" ),
+                    tr( "GRUB cannot read an encrypted ZFS pool. Add a separate, unencrypted partition for /boot, "
+                        "or select another bootloader." ) );
+            }
+        }
+
         // Generate the zfs hostid file
         auto i = system->runCommand( { "zgenhostid" }, std::chrono::seconds( 3 ) );
         if ( i.getExitCode() != 0 )
@@ -262,11 +281,11 @@ ZfsJob::exec()
         ZfsResult zfsResult;
         if ( encrypt )
         {
-            zfsResult = createZpool( deviceName, poolName, m_poolOptions, true, passphrase );
+            zfsResult = createZpool( deviceName, poolName, poolOptions, true, passphrase );
         }
         else
         {
-            zfsResult = createZpool( deviceName, poolName, m_poolOptions, false );
+            zfsResult = createZpool( deviceName, poolName, poolOptions, false );
         }
 
         if ( !zfsResult.success )

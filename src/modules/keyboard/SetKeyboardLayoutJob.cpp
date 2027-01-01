@@ -24,6 +24,7 @@
 #include "utils/System.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QSettings>
@@ -234,26 +235,48 @@ findLegacyKeymap( const QString& layout, const QString& model, const QString& va
     return name;
 }
 
-QString
-SetKeyboardLayoutJob::findLegacyKeymap() const
+/** @brief Is there a keymap file for @p keymap below @p keymapsPath? */
+static bool
+hasKeymap( const QString& keymapsPath, const QString& keymap )
 {
-    return ::findLegacyKeymap( m_layout, m_model, m_variant );
+    return QDirIterator(
+               keymapsPath, { keymap + ".map", keymap + ".map.*" }, QDir::Files, QDirIterator::Subdirectories )
+        .hasNext();
+}
+
+STATICTEST QString
+findConsoleKeymap( const QString& layout, const QString& model, const QString& variant, const QString& keymapsPath )
+{
+    const QString legacy = findLegacyKeymap( layout, model, variant );
+    if ( !QDir( keymapsPath ).exists() )
+    {
+        return legacy.isEmpty() ? layout : legacy;
+    }
+
+    // Many X11 layouts have no keymap for the console, and one that does
+    // not exist can not be loaded.
+    for ( const QString& keymap : { legacy, layout } )
+    {
+        if ( !keymap.isEmpty() && hasKeymap( keymapsPath, keymap ) )
+        {
+            return keymap;
+        }
+    }
+    cDebug() << Logger::SubEntry << "No console keymap for X11 layout" << layout << "in" << keymapsPath;
+    return QStringLiteral( "us" );
 }
 
 bool
-SetKeyboardLayoutJob::writeVConsoleData( const QString& vconsoleConfPath, const QString& convertedKeymapPath ) const
+SetKeyboardLayoutJob::writeVConsoleData( const QString& vconsoleConfPath,
+                                         const QString& convertedKeymapPath,
+                                         const QString& keymapsPath ) const
 {
     cDebug() << "Writing vconsole data to" << vconsoleConfPath;
 
     QString keymap = findConvertedKeymap( convertedKeymapPath );
     if ( keymap.isEmpty() )
     {
-        keymap = findLegacyKeymap();
-    }
-    if ( keymap.isEmpty() )
-    {
-        cDebug() << "Trying to use X11 layout" << m_layout << "as the virtual console layout";
-        keymap = m_layout;
+        keymap = findConsoleKeymap( m_layout, m_model, m_variant, keymapsPath );
     }
     const QStringList layouts = removeEmpty( { m_additionalLayoutInfo.additionalLayout, m_layout } );
     const QStringList variants = variantList( m_additionalLayoutInfo, m_variant );
@@ -440,7 +463,8 @@ SetKeyboardLayoutJob::exec()
             convertedKeymapPath = destDir.absoluteFilePath( convertedKeymapPath );
         }
 
-        if ( !writeVConsoleData( vconsoleConfPath, convertedKeymapPath ) )
+        const QString keymapsPath = destDir.absoluteFilePath( "usr/share/kbd/keymaps" );
+        if ( !writeVConsoleData( vconsoleConfPath, convertedKeymapPath, keymapsPath ) )
         {
             return Calamares::JobResult::error(
                 tr( "Failed to write keyboard configuration for the virtual console.", "@error" ),

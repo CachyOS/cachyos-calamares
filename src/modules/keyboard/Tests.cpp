@@ -13,6 +13,8 @@
 
 // Internals of SetKeyboardLayoutJob.cpp
 extern QString findLegacyKeymap( const QString& layout, const QString& model, const QString& variant );
+extern QString
+findConsoleKeymap( const QString& layout, const QString& model, const QString& variant, const QString& keymapsPath );
 extern QStringList variantList( const AdditionalLayoutInfo& additionalLayoutInfo, const QString& variant );
 extern QStringList
 vconsoleXkbLines( const QString& model, const QStringList& layouts, const QStringList& variants, const QString& options );
@@ -29,6 +31,8 @@ private Q_SLOTS:
 
     void testSimpleLayoutLookup_data();
     void testSimpleLayoutLookup();
+    void testConsoleKeymap_data();
+    void testConsoleKeymap();
     void testVariantList_data();
     void testVariantList();
     void testVConsoleXkbLines_data();
@@ -66,6 +70,36 @@ KeyboardLayoutTests::testSimpleLayoutLookup()
     QFETCH( QString, vconsole );
 
     QCOMPARE( findLegacyKeymap( layout, model, variant ), vconsole );
+}
+
+void
+KeyboardLayoutTests::testConsoleKeymap_data()
+{
+    QTest::addColumn< QString >( "layout" );
+    QTest::addColumn< QString >( "keymap" );
+
+    QTest::newRow( "in the table" ) << QString( "tr" ) << QString( "trq" );
+    QTest::newRow( "not in the table, same name" ) << QString( "et" ) << QString( "et" );
+    QTest::newRow( "in the table, no such file" ) << QString( "it" ) << QString( "us" );
+    QTest::newRow( "no keymap" ) << QString( "cn" ) << QString( "us" );
+    QTest::newRow( "only a part of a name" ) << QString( "ph" ) << QString( "us" );
+}
+
+void
+KeyboardLayoutTests::testConsoleKeymap()
+{
+    QFETCH( QString, layout );
+    QFETCH( QString, keymap );
+
+    QTemporaryDir keymaps;
+    QVERIFY( QDir( keymaps.path() ).mkpath( "i386/qwerty" ) );
+    for ( const char* name : { "trq.map.gz", "et.map", "us.map.gz", "ph-extra.map.gz" } )
+    {
+        QFile file( keymaps.filePath( QStringLiteral( "i386/qwerty/" ) + name ) );
+        QVERIFY( file.open( QIODevice::WriteOnly ) );
+    }
+
+    QCOMPARE( findConsoleKeymap( layout, "pc105", QString(), keymaps.path() ), keymap );
 }
 
 void

@@ -47,7 +47,7 @@ public:
     /// @brief Restore the system to whatever layout was in use when detectCurrentKeyboardLayout() was called
     void cancel();
 
-    static AdditionalLayoutInfo getAdditionalLayoutInfo( const QString& layout );
+    static AdditionalLayoutInfo getAdditionalLayoutInfo( const QString& layout, const QString& variant = QString() );
 
     /* A model is a physical configuration of a keyboard, e.g. 105-key PC
      * or TKL 88-key physical size.

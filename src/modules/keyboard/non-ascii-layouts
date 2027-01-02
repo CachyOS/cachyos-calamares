@@ -5,6 +5,13 @@
 
 #layout   additional-layout   additional-variant   vconsole-keymap
 ru        us                  -                    ruwin_alt_sh-UTF-8
+us(rus)   us                  -                    ruwin_alt_sh-UTF-8
+us(chr)   us                  -                    us
+de(ru)    de                  -                    ruwin_alt_sh-UTF-8
+cz(rus)   cz                  -                    ruwin_alt_sh-UTF-8
+br(rus)   br                  -                    ruwin_alt_sh-UTF-8
+pl(ru_phonetic_dvorak) pl     -                    ruwin_alt_sh-UTF-8
+fr(geo)   fr                  -                    fr
 ua        us                  -                    ua-utf
 gr        us                  -                    gr
 he        us                  -                    he

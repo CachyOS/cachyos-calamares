@@ -161,26 +161,33 @@ KeyboardLayoutTests::testAdditionalLayoutInfo_data()
     QTest::addColumn< QString >( "variant" );
     QTest::addColumn< QString >( "additionalLayout" );
     QTest::addColumn< QString >( "additionalVariant" );
+    QTest::addColumn< QString >( "vconsoleKeymap" );
 
-    QTest::newRow( "us default" ) << QStringLiteral( "us" ) << QString() << QString() << QString();
-    QTest::newRow( "us intl" ) << QStringLiteral( "us" ) << QStringLiteral( "intl" ) << QString() << QString();
+    QTest::newRow( "us default" ) << QStringLiteral( "us" ) << QString() << QString() << QString() << QString();
+    QTest::newRow( "us intl" ) << QStringLiteral( "us" ) << QStringLiteral( "intl" ) << QString() << QString()
+                               << QString();
     QTest::newRow( "us russian phonetic" )
-        << QStringLiteral( "us" ) << QStringLiteral( "rus" ) << QStringLiteral( "us" ) << QString();
+        << QStringLiteral( "us" ) << QStringLiteral( "rus" ) << QStringLiteral( "us" ) << QString()
+        << QStringLiteral( "ruwin_alt_sh-UTF-8" );
     QTest::newRow( "us cherokee" ) << QStringLiteral( "us" ) << QStringLiteral( "chr" ) << QStringLiteral( "us" )
-                                   << QString();
-    QTest::newRow( "de russian phonetic" )
-        << QStringLiteral( "de" ) << QStringLiteral( "ru" ) << QStringLiteral( "de" ) << QString();
+                                   << QString() << QStringLiteral( "us" );
+    QTest::newRow( "de russian phonetic" ) << QStringLiteral( "de" ) << QStringLiteral( "ru" ) << QStringLiteral( "de" )
+                                           << QString() << QStringLiteral( "ruwin_alt_sh-UTF-8" );
     QTest::newRow( "cz russian phonetic" )
-        << QStringLiteral( "cz" ) << QStringLiteral( "rus" ) << QStringLiteral( "cz" ) << QString();
+        << QStringLiteral( "cz" ) << QStringLiteral( "rus" ) << QStringLiteral( "cz" ) << QString()
+        << QStringLiteral( "ruwin_alt_sh-UTF-8" );
     QTest::newRow( "br russian phonetic" )
-        << QStringLiteral( "br" ) << QStringLiteral( "rus" ) << QStringLiteral( "br" ) << QString();
+        << QStringLiteral( "br" ) << QStringLiteral( "rus" ) << QStringLiteral( "br" ) << QString()
+        << QStringLiteral( "ruwin_alt_sh-UTF-8" );
     QTest::newRow( "pl russian phonetic dvorak" )
-        << QStringLiteral( "pl" ) << QStringLiteral( "ru_phonetic_dvorak" ) << QStringLiteral( "pl" ) << QString();
+        << QStringLiteral( "pl" ) << QStringLiteral( "ru_phonetic_dvorak" ) << QStringLiteral( "pl" ) << QString()
+        << QStringLiteral( "ruwin_alt_sh-UTF-8" );
     QTest::newRow( "fr georgian" ) << QStringLiteral( "fr" ) << QStringLiteral( "geo" ) << QStringLiteral( "fr" )
-                                   << QString();
-    QTest::newRow( "ru default" ) << QStringLiteral( "ru" ) << QString() << QStringLiteral( "us" ) << QString();
+                                   << QString() << QStringLiteral( "fr" );
+    QTest::newRow( "ru default" ) << QStringLiteral( "ru" ) << QString() << QStringLiteral( "us" ) << QString()
+                                  << QStringLiteral( "ruwin_alt_sh-UTF-8" );
     QTest::newRow( "ru phonetic" ) << QStringLiteral( "ru" ) << QStringLiteral( "phonetic" ) << QStringLiteral( "us" )
-                                   << QString();
+                                   << QString() << QStringLiteral( "ruwin_alt_sh-UTF-8" );
 }
 
 void
@@ -190,10 +197,12 @@ KeyboardLayoutTests::testAdditionalLayoutInfo()
     QFETCH( QString, variant );
     QFETCH( QString, additionalLayout );
     QFETCH( QString, additionalVariant );
+    QFETCH( QString, vconsoleKeymap );
 
     const auto info = Config::getAdditionalLayoutInfo( layout, variant );
     QCOMPARE( info.additionalLayout, additionalLayout );
     QCOMPARE( info.additionalVariant, additionalVariant );
+    QCOMPARE( info.vconsoleKeymap, vconsoleKeymap );
 }
 
 void

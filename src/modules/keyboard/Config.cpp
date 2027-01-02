@@ -162,8 +162,9 @@ Config::getAdditionalLayoutInfo( const QString& layout, const QString& variant )
 
     while ( !layoutTable.atEnd() )
     {
-        const QStringList entries = QString::fromUtf8( layoutTable.readLine() ).split( " ", SplitSkipEmptyParts );
-        if ( entries.isEmpty() || entries[ 0 ].startsWith( '#' ) )
+        const QStringList entries
+            = QString::fromUtf8( layoutTable.readLine() ).simplified().split( ' ', SplitSkipEmptyParts );
+        if ( entries.size() < 4 || entries[ 0 ].startsWith( '#' ) )
         {
             continue;
         }

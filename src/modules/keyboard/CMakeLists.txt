@@ -24,4 +24,10 @@ calamares_add_plugin(keyboard
         ${qtname}::DBus
 )
 
-calamares_add_test(keyboardtest SOURCES Tests.cpp SetKeyboardLayoutJob.cpp RESOURCES keyboard.qrc)
+calamares_add_test(
+    keyboardtest
+    GUI
+    SOURCES Tests.cpp Config.cpp SetKeyboardLayoutJob.cpp KeyboardLayoutModel.cpp keyboardwidget/keyboardglobal.cpp
+    RESOURCES keyboard.qrc
+    LIBRARIES ${qtname}::DBus
+)

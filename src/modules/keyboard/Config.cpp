@@ -147,7 +147,7 @@ prepareGroupSwitcher( const BasicLayoutInfo& settings, AdditionalLayoutInfo& ext
 }
 
 AdditionalLayoutInfo
-Config::getAdditionalLayoutInfo( const QString& layout )
+Config::getAdditionalLayoutInfo( const QString& layout, const QString& variant )
 {
     QFile layoutTable( ":/non-ascii-layouts" );
 
@@ -157,19 +157,32 @@ Config::getAdditionalLayoutInfo( const QString& layout )
         return AdditionalLayoutInfo();
     }
 
-    QString tableLine;
+    const QString variantKey = variant.isEmpty() ? QString() : QStringLiteral( "%1(%2)" ).arg( layout, variant );
+    QStringList tableEntries;
 
-    do
+    while ( !layoutTable.atEnd() )
     {
-        tableLine = layoutTable.readLine();
-    } while ( layoutTable.canReadLine() && !tableLine.startsWith( layout ) );
+        const QStringList entries = QString::fromUtf8( layoutTable.readLine() ).split( " ", SplitSkipEmptyParts );
+        if ( entries.isEmpty() || entries[ 0 ].startsWith( '#' ) )
+        {
+            continue;
+        }
 
-    if ( !tableLine.startsWith( layout ) )
+        if ( !variantKey.isEmpty() && entries[ 0 ] == variantKey )
+        {
+            tableEntries = entries;
+            break;
+        }
+        if ( entries[ 0 ] == layout && tableEntries.isEmpty() )
+        {
+            tableEntries = entries;
+        }
+    }
+
+    if ( tableEntries.isEmpty() )
     {
         return AdditionalLayoutInfo();
     }
-
-    QStringList tableEntries = tableLine.split( " ", SplitSkipEmptyParts );
 
     AdditionalLayoutInfo r;
 
@@ -498,7 +511,7 @@ applyGnome( const BasicLayoutInfo& settings, AdditionalLayoutInfo& extra )
 void
 Config::apply()
 {
-    m_additionalLayoutInfo = getAdditionalLayoutInfo( m_current.selectedLayout );
+    m_additionalLayoutInfo = getAdditionalLayoutInfo( m_current.selectedLayout, m_current.selectedVariant );
     bool locale1Applied = false;
     if ( m_configureLocale1 )
     {
@@ -703,7 +716,7 @@ Config::detectCurrentKeyboardLayout()
 void
 Config::cancel()
 {
-    auto extra = getAdditionalLayoutInfo( m_original.selectedLayout );
+    auto extra = getAdditionalLayoutInfo( m_original.selectedLayout, m_original.selectedVariant );
     bool locale1Applied = false;
     if ( m_configureLocale1 )
     {
